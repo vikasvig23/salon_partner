@@ -1,4 +1,4 @@
-# nikait_customer
+# nikait_partner
 
 A new Flutter project.
 
