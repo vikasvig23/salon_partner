@@ -1,19 +1,45 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl_phone_field/intl_phone_field.dart';
+import 'package:nikait_customer/auth/otpVerify/otpVerifyVm.dart';
+import 'package:nikait_customer/auth/phone_login/loginVM.dart';
+import 'package:nikait_customer/helper/pinCodeField.dart';
+import 'package:nikait_customer/utils/UiState.dart';
+import 'package:nikait_customer/utils/Utility.dart';
 import 'dart:math';
-import '../home_page.dart';
-import '../theme/dracula_theme.dart';
-import 'regis.dart';
+import '../../home_page.dart';
+import '../../theme/dracula_theme.dart';
+import '../register/regis.dart';
 
-class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+class Login extends ConsumerStatefulWidget {
+ final VoidCallback? onContinue;
+ final bool useScaffold;
+ 
+
+  const Login({
+    super.key,
+    this.onContinue,
+    this.useScaffold = true,
+  });
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  ConsumerState<Login> createState() => _PhoneloginState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _PhoneloginState extends ConsumerState<Login>{
+
+   final otpController = TextEditingController();
+
+String phoneNumber = '';
+String countryCode = '';
+  String completePhoneNumber = '';
+
+   final FocusNode phoneFocusNode = FocusNode();
+
+
   final TextEditingController phoneController = TextEditingController();
-  String countryCode = '+91';
+
   bool isOtpView = false;
 
   // OTP controllers and focus nodes
@@ -32,6 +58,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void dispose() {
+
+  phoneFocusNode.dispose();
+  super.dispose();
+
     phoneController.dispose();
     for (var c in otpControllers) {
       c.dispose();
@@ -44,6 +74,32 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+
+      
+  
+    final TextEditingController otpController = TextEditingController();
+
+     final state = ref.watch(loginViewModelProvider);
+     final FocusNode phoneFocusNode = FocusNode();
+
+         ref.listen<UiState>(loginViewModelProvider, (previous, next) {
+
+  /// ONLY trigger when loading state changes
+  if (previous?.isLoading != next.isLoading) {
+    
+    if (next.isLoading) {
+      AppUtils.showLoader(context);
+    } else {
+      AppUtils.hideLoader(context);
+    }
+  }
+
+  ///  HANDLE ERROR
+  if (next.error != null && previous?.error != next.error) {
+  //  AppUtils.showToast(context, next.error!);
+  }
+});
+
     return Theme(
       data: draculaTheme,
       child: WillPopScope(
@@ -125,58 +181,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
 
                 // Fixed bottom area: Register button (always visible)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: 56,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF8BE9FD), Color(0xFF5EE0C7)],
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight,
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Color.fromARGB(38, 0, 0, 0), // subtle shadow
-                            blurRadius: 10,
-                            offset: const Offset(0, 6),
-                          ),
-                        ],
-                      ),
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.transparent,
-                          shadowColor: Colors.transparent,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        ),
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (context) => const SalonRegistrationScreen()),
-                          );
-                        },
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: const [
-                            Icon(Icons.storefront_outlined, color: Colors.white),
-                            SizedBox(width: 10),
-                            Text(
-                              'Register your salon',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+              
+
+                    
+          
+                      
+                    
+               
               ],
             ),
           ),
@@ -187,6 +198,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   // 🔹 LOGIN VIEW
   Widget _buildLoginView() {
+      final state = ref.watch(loginViewModelProvider);
     return Column(
       key: const ValueKey("login"),
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -211,37 +223,30 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
         const SizedBox(height: 20),
-        Row(
-          children: [
-            DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                value: countryCode,
-                dropdownColor: const Color(0xFF44475A),
-                style: const TextStyle(color: Color(0xFFBD93F9), fontWeight: FontWeight.bold),
-                items: const [
-                  DropdownMenuItem(value: '+91', child: Text('+91')),
-                  DropdownMenuItem(value: '+1', child: Text('+1')),
-                  DropdownMenuItem(value: '+44', child: Text('+44')),
-                ],
-                onChanged: (val) => setState(() => countryCode = val!),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Container(height: 24, width: 1, color: Color.fromARGB(102, 158, 158, 158)), // 0.4 opacity of grey
-            const SizedBox(width: 12),
-            Expanded(
-              child: TextField(
-                controller: phoneController,
-                keyboardType: TextInputType.phone,
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
-                decoration: const InputDecoration(
-                  hintText: "98765 43210",
-                  border: InputBorder.none,
+        
+          IntlPhoneField(
+               focusNode: phoneFocusNode,
+              initialCountryCode: 'IN',
+              dropdownTextStyle: const TextStyle(color: Colors.black),
+              style: const TextStyle(color: Colors.black),
+              decoration: InputDecoration(
+                  counterText: "",
+                hintText: 'Enter your phone number',
+                hintStyle: const TextStyle(color: Colors.black, fontFamily: "MavenPro", fontWeight: FontWeight.w400),
+                filled: true,
+                fillColor: Color.fromARGB(102, 158, 158, 158),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
                 ),
               ),
+                onChanged: (phone) {
+              phoneNumber = phone.number;          // only number
+              countryCode = phone.countryCode;     // +91
+            },
+    
             ),
-          ],
-        ),
+        
         const SizedBox(height: 8),
         Container(height: 1, color: Color.fromARGB(77, 158, 158, 158)), // 0.3 opacity
         const SizedBox(height: 24),
@@ -249,15 +254,28 @@ class _LoginScreenState extends State<LoginScreen> {
           width: double.infinity,
           height: 55,
           child: ElevatedButton(
-            onPressed: () {
-              if (phoneController.text.length >= 10) {
-                // Clear previous OTP
-                for (var c in otpControllers) {
+            onPressed:  state.isLoading
+                    ? null
+                    : () {
+          phoneFocusNode.unfocus();
+          FocusManager.instance.primaryFocus?.unfocus();
+        final vm = ref.read(loginViewModelProvider.notifier);
+      
+        vm.login(
+          context: context,
+          phone: phoneNumber,
+          countryCode:countryCode,
+          onSuccess: () {
+           //  FocusScope.of(context).unfocus();
+           for (var c in otpControllers) {
                   c.clear();
                 }
                 setState(() => isOtpView = true);
-              }
-            },
+              
+             widget.onContinue?.call();
+  },
+        );
+                    },
             child: const Text("Continue"),
           ),
         ),
@@ -268,7 +286,41 @@ class _LoginScreenState extends State<LoginScreen> {
             style: TextStyle(color: Colors.grey, fontSize: 12),
           ),
         ),
-        const SizedBox(height: 18),
+          const SizedBox(height: 18),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,  
+              children: [
+                const Center(
+                    child: Text(
+                 
+                "Phone number not registered? ",
+                style: TextStyle(color: Colors.white, fontSize: 12, fontFamily: "MavenPro", fontWeight: FontWeight.w400),
+                textAlign: TextAlign.start,
+              ),
+                ),
+
+               GestureDetector(
+                       onTap: (){
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const SalonRegistrationScreen()),
+                          );
+                       },
+                      child: const Text(
+                        "Register here.",
+                        style: TextStyle(
+                          color: Colors.blueGrey,
+                          fontSize: 12,
+                          fontFamily: "MavenPro",
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ),
+                
+              ],
+                
+                  ),
+      
         const SizedBox.shrink(),
       ],
     );
@@ -276,6 +328,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
   // 🔹 OTP VIEW
   Widget _buildOtpView() {
+
+    final state = ref.watch(otpVerifyVMProvider);
+      final vm = ref.watch(loginViewModelProvider.notifier);
+
+  
+
     return Column(
       key: const ValueKey('otp'),
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -296,62 +354,46 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
         const SizedBox(height: 20),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: List.generate(6, (index) => SizedBox(
-            width: 45,
-            height: 55,
-            child: TextField(
-              controller: otpControllers[index],
-              focusNode: otpFocusNodes[index],
-              textAlign: TextAlign.center,
-              keyboardType: TextInputType.number,
-              maxLength: 1,
-              style: const TextStyle(fontSize: 20),
-              decoration: InputDecoration(
-                counterText: '',
-                filled: true,
-                fillColor: const Color(0xFF44475A),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-              onChanged: (value) {
-                if (value.isNotEmpty) {
-                  if (index < 5) {
-                    FocusScope.of(context).requestFocus(otpFocusNodes[index + 1]);
-                  } else {
-                    FocusScope.of(context).unfocus();
-                  }
-                } else {
-                  if (index > 0) {
-                    FocusScope.of(context).requestFocus(otpFocusNodes[index - 1]);
-                  }
-                }
-              },
-            ),
-          )),
+         PinCodeField(
+          length: 6,
+          controller: otpController,
+          onChanged: (value) {},
+          themeColor: Colors.grey,
+         
+          textColor: Colors.black,
         ),
         const SizedBox(height: 20),
         SizedBox(
           width: double.infinity,
           height: 55,
           child: ElevatedButton(
-            onPressed: () {
-              final otp = otpControllers.map((c) => c.text).join();
-              if (otp.length == 6) {
-                Navigator.pushAndRemoveUntil(
+            onPressed: state.isLoading
+    ? null
+    : () {
+       
+  final otp = otpController.text;
+
+  ref.read(otpVerifyVMProvider.notifier).OtpVerify(
+    context: context, 
+    phone: vm.phone,
+     countryCode: vm.countryCode,
+      otp: otp, 
+       onSuccess: () {
+           //  FocusScope.of(context).unfocus();
+             widget.onContinue?.call();
+           Navigator.pushAndRemoveUntil(
                   context,
                   MaterialPageRoute(builder: (context) => const HomePage()),
                   (Route<dynamic> route) => false,
                 );
-              } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Enter valid 6-digit OTP')),
-                );
-              }
-            },
+  },);
+
+
+ // print("Verify OTP: $otp for ${vm.phone}");
+  
+ 
+
+      },
             child: const Text('Verify & Continue'),
           ),
         ),

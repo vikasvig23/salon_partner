@@ -1,21 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:nikait_customer/auth/register/regisVm.dart';
+import 'package:nikait_customer/data/model/registerReqResp.dart';
+import 'package:nikait_customer/home_page.dart';
+import 'package:nikait_customer/utils/UiState.dart';
+import 'package:nikait_customer/utils/Utility.dart';
 import 'dart:io';
 
 
-import '../utils/reg_loc_data.dart';
-import '../utils/reg_map_loc_pick.dart';
+import '../../utils/reg_loc_data.dart';
+import '../../utils/reg_map_loc_pick.dart';
 
-class SalonRegistrationScreen extends StatefulWidget {
+class SalonRegistrationScreen extends ConsumerStatefulWidget {
   const SalonRegistrationScreen({Key? key}) : super(key: key);
 
   @override
-  State<SalonRegistrationScreen> createState() => _SalonRegistrationScreenState();
+  ConsumerState<SalonRegistrationScreen> createState() => _SalonRegistrationScreenState();
 }
 
-class _SalonRegistrationScreenState extends State<SalonRegistrationScreen> {
+class _SalonRegistrationScreenState extends ConsumerState<SalonRegistrationScreen> {
   final _formKey = GlobalKey<FormState>();
   
 
@@ -131,6 +137,25 @@ class _SalonRegistrationScreenState extends State<SalonRegistrationScreen> {
 
   @override
   Widget build(BuildContext context) {
+
+        ref.listen<UiState>(registerViewModelProvider, (previous, next) {
+
+  ///  ONLY trigger when loading state changes
+  if (previous?.isLoading != next.isLoading) {
+    
+    if (next.isLoading) {
+      AppUtils.showLoader(context);
+    } else {
+      AppUtils.hideLoader(context);
+    }
+  }
+
+  ///  HANDLE ERROR
+  if (next.error != null && previous?.error != next.error) {
+  //  AppUtils.showToast(context, next.error!);
+  }
+});
+
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
@@ -429,64 +454,71 @@ Row(
         },
       ),
     ),
+
+    
   ],
 ),
 
                           
                           const SizedBox(height: 25),
+
+         
+
+ _buildSubmitButton()
+                         //  _submitForm();
                           
                      
-                          _buildSectionTitle('Salon Images', Icons.photo_library),
-                          const SizedBox(height: 10),
-                          Text(
-                            'Add up to 10 images of your salon',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: Colors.grey.shade600,
-                            ),
-                          ),
-                          const SizedBox(height: 15),
-                          _buildSalonImagesSection(),
+                          // _buildSectionTitle('Salon Images', Icons.photo_library),
+                          // const SizedBox(height: 10),
+                          // Text(
+                          //   'Add up to 10 images of your salon',
+                          //   style: TextStyle(
+                          //     fontSize: 13,
+                          //     color: Colors.grey.shade600,
+                          //   ),
+                          // ),
+                          // const SizedBox(height: 15),
+                          // _buildSalonImagesSection(),
                           
-                          const SizedBox(height: 25),
+                          // const SizedBox(height: 25),
               
-                          _buildSectionTitle('Documents & Certificates', Icons.folder),
-                          const SizedBox(height: 10),
-                          Text(
-                            'Upload required documents (PDF or Image)',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: Colors.grey.shade600,
-                            ),
-                          ),
-                          const SizedBox(height: 15),
-                          _buildDocumentUpload(
-                            'GST Certificate',
-                            Icons.receipt,
-                            'gst',
-                            _gstCertificate,
-                          ),
-                          const SizedBox(height: 15),
-                          _buildDocumentUpload(
-                            'License Certificate',
-                            Icons.badge,
-                            'license',
-                            _licenseCertificate,
-                          ),
-                          const SizedBox(height: 15),
-                          _buildDocumentUpload(
-                            'Owner ID Proof',
-                            Icons.credit_card,
-                            'id',
-                            _ownerIdProof,
-                          ),
+                          // _buildSectionTitle('Documents & Certificates', Icons.folder),
+                          // const SizedBox(height: 10),
+                          // Text(
+                          //   'Upload required documents (PDF or Image)',
+                          //   style: TextStyle(
+                          //     fontSize: 13,
+                          //     color: Colors.grey.shade600,
+                          //   ),
+                          // ),
+                          // const SizedBox(height: 15),
+                          // _buildDocumentUpload(
+                          //   'GST Certificate',
+                          //   Icons.receipt,
+                          //   'gst',
+                          //   _gstCertificate,
+                          // ),
+                          // const SizedBox(height: 15),
+                          // _buildDocumentUpload(
+                          //   'License Certificate',
+                          //   Icons.badge,
+                          //   'license',
+                          //   _licenseCertificate,
+                          // ),
+                          // const SizedBox(height: 15),
+                          // _buildDocumentUpload(
+                          //   'Owner ID Proof',
+                          //   Icons.credit_card,
+                          //   'id',
+                          //   _ownerIdProof,
+                          // ),
                           
-                          const SizedBox(height: 30),
+                          // const SizedBox(height: 30),
                           
-                          // Submit Button
-                          _buildSubmitButton(),
+                          // // Submit Button
+                          // _buildSubmitButton(),
                           
-                          const SizedBox(height: 20),
+                          // const SizedBox(height: 20),
                         ],
                       ),
                     ),
@@ -924,6 +956,8 @@ Row(
   }
 
   Widget _buildSubmitButton() {
+    final state = ref.watch(registerViewModelProvider);
+    List<double>? selectedCoordinates;
     return Container(
       width: double.infinity,
       height: 56,
@@ -941,34 +975,51 @@ Row(
         ],
       ),
       child: ElevatedButton(
-        onPressed: () {
-          if (_formKey.currentState!.validate()) {
-            // Check if at least one salon image is uploaded
-            if (_salonImages.isEmpty) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: const Row(
-                    children: [
-                      Icon(Icons.warning, color: Colors.white),
-                      SizedBox(width: 12),
-                      Text('Please add at least one salon image'),
-                    ],
-                  ),
-                  backgroundColor: Colors.orange,
-                  behavior: SnackBarBehavior.floating,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  margin: const EdgeInsets.all(20),
-                ),
-              );
-              return;
-            }
-            
-            // Process the data
-            _submitForm();
-          }
-        },
+       onPressed: state.isLoading
+    ? null
+    : () {
+        if (_formKey.currentState!.validate()) {
+          FocusManager.instance.primaryFocus?.unfocus();
+
+          final vm = ref.read(registerViewModelProvider.notifier);
+
+          vm.register(
+            context: context,
+            name: _nameController.text.trim(),
+            ownerName: _ownerNameController.text.trim(),
+            description: _descriptionController.text.trim(),
+            gstNumber: _gstNumberController.text.trim(),
+            licenseNumber: _licenseNumberController.text.trim(),
+
+            contact: Contact(
+              countryCode: "+91",
+              phone: _phoneController.text.trim(),
+              whatsapp: _whatsappController.text.trim(),
+              email: _emailController.text.trim(),
+            ),
+
+            address: Address(
+              street: _addressController.text.trim(),
+              city: _cityController.text.trim(),
+              pincode: _pincodeController.text.trim(),
+              location: Location(
+                type: "Point",
+                coordinates: selectedCoordinates ?? [0.0, 0.0], // from map
+              ),
+            ),
+
+            onSuccess: () {
+              Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => const HomePage(),
+    ),
+  );
+
+            },
+          );
+        }
+      },
         style: ElevatedButton.styleFrom(
           backgroundColor: Colors.transparent,
           shadowColor: Colors.transparent,

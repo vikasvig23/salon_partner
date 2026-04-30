@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:nikait_customer/auth/phone_login/login.dart';
+import 'package:nikait_customer/utils/secure_storage.dart';
 import '../theme/dracula_theme.dart';
 
 class HomePage extends StatefulWidget {
@@ -181,6 +183,22 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  Future<void> _handleLogout(BuildContext context) async {
+  final storage = SecureStorageService();
+
+  await storage.clearAll(); // ✅ REMOVE TOKENS
+
+  // Optional: show message
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(content: Text("Logged out successfully")),
+  );
+Navigator.pushAndRemoveUntil(
+  context,
+  MaterialPageRoute(builder: (context) => const Login()),
+  (route) => false, // 🔥 removes all previous screens
+);
+}
+
   // 🔹 Profile Tab
   Widget _buildProfileTab() {
     return SafeArea(
@@ -214,6 +232,18 @@ class _HomePageState extends State<HomePage> {
               child: ListTile(
                 leading: const Icon(Icons.phone, color: Colors.white),
                 title: const Text("+91 98765 43210", style: TextStyle(color: Colors.white)),
+              ),
+            ),
+            
+             Card(
+              color: const Color(0xFF44475A),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              child: ListTile(
+                leading: const Icon(Icons.logout, color: Colors.white),
+                title: const Text("Logout", style: TextStyle(color: Colors.white)),
+                   onTap: () async {
+      await _handleLogout(context);
+    },
               ),
             ),
           ],

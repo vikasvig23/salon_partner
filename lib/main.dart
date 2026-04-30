@@ -1,9 +1,9 @@
 
 import 'package:flutter/material.dart';
-import 'auth/login.dart';
+import 'auth/phone_login/login.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'auth/signup.dart';
-import 'auth/otp_screen.dart';
+import 'auth/otpVerify/otp_screen.dart';
 
 void main() {
   runApp(const ProviderScope(child : MyApp()),);
@@ -22,11 +22,11 @@ class MyApp extends StatelessWidget {
       ),
       initialRoute: '/login',
       routes: {
-        '/login': (context) => const LoginScreen(),
+        '/login': (context) => const Login(),
         '/signup': (context) => const SignupScreen(),
         '/otp': (context) => const OtpScreen(),
       },
-      home: const LoginScreen(),
+      home: const Login(),
     );
   }
 }
