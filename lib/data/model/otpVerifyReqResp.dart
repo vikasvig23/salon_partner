@@ -23,16 +23,19 @@ class OtpReq {
 
 @JsonSerializable(explicitToJson: true)
 class OtpResp {
-  final int status;
-  final String message;
-  final String accessToken;
-  final Salon salon;
+  final int? status;
+  final String? message;
+  final String? accessToken;
+
+  final Salon? salon;     //  salon reg response
+  final Partner? partner; //  partner reg response
 
   OtpResp({
-    required this.status,
-    required this.message,
-    required this.accessToken,
-    required this.salon,
+    this.status,
+    this.message,
+    this.accessToken,
+    this.salon,
+    this.partner,
   });
 
   factory OtpResp.fromJson(Map<String, dynamic> json) =>
@@ -43,20 +46,48 @@ class OtpResp {
 
 @JsonSerializable()
 class Salon {
-  final String id;
-  final String name;
-  final String role;
-  final bool isVerified;
+  final String? id;
+  final String? name;
+  final String? role;
+  final bool? isVerified;
 
   Salon({
-    required this.id,
-    required this.name,
-    required this.role,
-    required this.isVerified,
+    this.id,
+    this.name,
+    this.role,
+    this.isVerified,
   });
 
   factory Salon.fromJson(Map<String, dynamic> json) =>
       _$SalonFromJson(json);
 
   Map<String, dynamic> toJson() => _$SalonToJson(this);
+}
+
+@JsonSerializable()
+class Partner {
+  final String? id;
+  final String? name;
+  final String? phone;
+  final String? email;
+  final String? role;
+  final bool? isVerified;
+  final int? onboardingStep;
+  final bool? onboardingCompleted;
+
+  Partner({
+    this.id,
+    this.name,
+    this.phone,
+    this.email,
+    this.role,
+    this.isVerified,
+    this.onboardingStep,
+    this.onboardingCompleted,
+  });
+
+  factory Partner.fromJson(Map<String, dynamic> json) =>
+      _$PartnerFromJson(json);
+
+  Map<String, dynamic> toJson() => _$PartnerToJson(this);
 }

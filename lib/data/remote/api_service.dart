@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:nikait_customer/data/model/loginReqResp.dart';
+import 'package:nikait_customer/data/model/onboardingReqResp.dart';
 import 'package:nikait_customer/data/model/otpVerifyReqResp.dart';
 import 'package:nikait_customer/data/model/partnerRegReqResp.dart';
 import 'package:nikait_customer/data/model/registerReqResp.dart';
@@ -37,5 +38,10 @@ Future<HttpResponse<RegisterResp>> register(@Body() RegisReq request);
   @Body() PartnerReq request,
 );
 
+@POST("api/partner/onboarding")
+  Future<HttpResponse<OnboardingResp>> partnerOnboarding(
+  @Body() OnboardingReq request,
+);  
 }
 
+//+916882265256

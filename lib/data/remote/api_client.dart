@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:nikait_customer/utils/secure_storage.dart';
 import 'api_service.dart';
 
 class ApiClient {
@@ -26,6 +27,28 @@ class ApiClient {
 
       ///  Auth Interceptor (future ready)
    InterceptorsWrapper(
+
+     onRequest: (options, handler) async {
+    final storage = SecureStorageService();
+    final token = await storage.getAccessToken();
+
+    const publicApis = [
+      "api/auth/salon-login",
+      "api/auth/verify-otp",
+      "api/salon/onboard",
+      "api/partner/register"
+    ];
+
+    final isPublic = publicApis.any(
+      (path) => options.path.contains(path),
+    );
+
+    if (!isPublic && token != null) {
+      options.headers["Authorization"] = "Bearer $token";
+    }
+
+    return handler.next(options);
+  },
   onResponse: (response, handler) {
     print("✅ STATUS CODE: ${response.statusCode}");
     print("📦 RESPONSE: ${response.data}");

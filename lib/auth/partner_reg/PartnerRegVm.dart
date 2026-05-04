@@ -17,6 +17,7 @@ class Partnerregvm extends StateNotifier<UiState> {
   final _authRepository = AuthRepository();
   String phone = '';
   String countryCode = '';
+
   Partnerregvm() : super(const UiState());
 
 

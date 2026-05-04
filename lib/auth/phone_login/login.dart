@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:nikait_customer/auth/otpVerify/otpVerifyVm.dart';
+import 'package:nikait_customer/auth/partner_reg/onboarding1.dart';
+import 'package:nikait_customer/auth/partner_reg/onboarding2.dart';
 import 'package:nikait_customer/auth/partner_reg/partner_reg.dart';
 import 'package:nikait_customer/auth/phone_login/loginVM.dart';
 import 'package:nikait_customer/helper/pinCodeField.dart';
@@ -421,12 +423,31 @@ String countryCode = '';
       otp: otp, 
        onSuccess: () {
            //  FocusScope.of(context).unfocus();
-             widget.onContinue?.call();
-           Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (context) => const HomePage()),
-                  (Route<dynamic> route) => false,
-                );
+            final otpVM = ref.read(otpVerifyVMProvider.notifier);
+            final step = otpVM.otpResponse?.partner?.onboardingStep ?? 0;
+
+           if (step == 1){
+              widget.onContinue?.call();
+                              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const Onboarding1(),         
+                ),
+              );
+           } 
+
+            else if (step == 2) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const Onboarding2()),
+    );
+       }
+      else {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const HomePage()),
+    );
+  }
   },);
 
 

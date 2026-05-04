@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nikait_customer/data/model/otpVerifyReqResp.dart';
 import 'package:nikait_customer/repository/authRepository.dart';
 import 'package:nikait_customer/utils/UiState.dart';
 
@@ -16,11 +17,16 @@ class OtpVerifyVm extends StateNotifier<UiState> {
   final _authRepository = AuthRepository();
   final _storage = SecureStorageService();
 
+    OtpResp? otpResponse; //  store full response
+
+  
+
     String phone = '';
     String countryCode = '';
     String otp = '';
     String accessToken = '';
     String refreshToken = '';
+    
 
   OtpVerifyVm() : super(const UiState());
 
@@ -33,7 +39,7 @@ class OtpVerifyVm extends StateNotifier<UiState> {
      required String phone, 
      required String countryCode,
      required String otp,
-     role = "salon",
+     role = "salon#partner",
      required Function() onSuccess,
     
   }) async {
@@ -47,12 +53,12 @@ class OtpVerifyVm extends StateNotifier<UiState> {
     final response =  await _authRepository.verifyOtp(phone, countryCode, otp, role);
 
      if (response.response.statusCode == 200) {
-        final data = response.data;
+        otpResponse = response.data;
 
 
          try {
     await _storage.saveTokens(
-      accessToken: data.accessToken,
+      accessToken: otpResponse?.accessToken,
    //   refreshToken: data.refreshToken,
     );
   } catch (e) {
@@ -60,7 +66,7 @@ class OtpVerifyVm extends StateNotifier<UiState> {
   }
 
         ///  SAFE NULL HANDLING
-        final message = data.message ?? "Success";
+        final message = otpResponse?.message ?? "Success";
     
     
 

@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:nikait_customer/auth/otpVerify/otp_screen.dart';
-import 'package:nikait_customer/auth/partner_reg/regis2page.dart';
+import 'package:nikait_customer/auth/partner_reg/onboarding1.dart';
 import 'package:nikait_customer/auth/register/regisVm.dart';
 import 'package:nikait_customer/data/model/registerReqResp.dart';
 import 'package:nikait_customer/home_page.dart';

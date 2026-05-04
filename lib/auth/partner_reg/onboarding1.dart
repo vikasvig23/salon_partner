@@ -1,21 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'dart:io';
 
 import 'package:intl/intl.dart';
+import 'package:nikait_customer/auth/partner_reg/OnboardingVM.dart';
+import 'package:nikait_customer/auth/partner_reg/onboarding2.dart';
+import 'package:nikait_customer/data/model/onboardingReqResp.dart';
+import 'package:nikait_customer/helper/buttonField.dart';
 import 'package:nikait_customer/helper/textField.dart';
+import 'package:nikait_customer/home_page.dart';
+import 'package:nikait_customer/utils/UiState.dart';
+import 'package:nikait_customer/utils/Utility.dart';
 
 
-class Regis2page extends StatefulWidget {
-  const Regis2page({Key? key}) : super(key: key);
+class Onboarding1 extends ConsumerStatefulWidget {
+  const Onboarding1({Key? key}) : super(key: key);
 
   @override
-  State<Regis2page> createState() => _Regis2pageState();
+  ConsumerState<Onboarding1> createState() => _Onboarding1State();
 }
 
-class _Regis2pageState extends State<Regis2page> {
+class _Onboarding1State extends ConsumerState<Onboarding1> {
   // Personal Info Controllers
   String _selectedGender = 'male';
   DateTime? _selectedDate;
@@ -291,36 +299,102 @@ class _Regis2pageState extends State<Regis2page> {
   }
 
   void _submitForm() {
+     final state = ref.watch(onboardingVmProvider);
     if (!_validateFields()) return;
 
-    final personalData = {
-      'personal': {
-        'gender': _selectedGender,
-        'dateOfBirth': _selectedDate != null
-            ? DateFormat('yyyy-MM-dd').format(_selectedDate!)
-            : '',
-        'nationality': _nationalityController.text,
-        'profilePhoto': _profilePhoto?.path,
-      },
-      'identification': {
-        'type': _selectedIdType,
-        'idNumber': _idNumberController.text,
-        'documentUrl': _idDocument?.path,
-      },
-      'emergencyContact': {
-        'name': _emergencyNameController.text,
-        'phone': _emergencyPhoneController.text,
-      },
-    };
+  //  final personalData = {
 
-    print('Personal Data: $personalData');
-    _showSnackBar('Personal details saved successfully!', isError: false);
+//  'personal': {
+//         'gender': _selectedGender,
+//         'dateOfBirth': _selectedDate != null
+//             ? DateFormat('yyyy-MM-dd').format(_selectedDate!)
+//             : '',
+//         'nationality': _nationalityController.text,
+//         'profilePhoto': _profilePhoto?.path,
+//       },
+//       'identification': {
+//         'type': _selectedIdType,
+//         'idNumber': _idNumberController.text,
+//         'documentUrl': _idDocument?.path,
+//       },
+//       'emergencyContact': {
+//         'name': _emergencyNameController.text,
+//         'phone': _emergencyPhoneController.text,
+//       },
+
+     state.isLoading
+    ? null
+    : () {
+     //   if (_formKey.currentState!.validate()) {
+          FocusManager.instance.primaryFocus?.unfocus();
+
+          final vm = ref.read(onboardingVmProvider.notifier);
+
+          vm.onBoarding1(
+            context: context,
+            data: OnboardingData(
+              personal: Personal(
+                gender: _selectedGender,
+                dateOfBirth: _selectedDate != null
+                    ? DateFormat('yyyy-MM-dd').format(_selectedDate!)
+                    : null,
+                nationality: _nationalityController.text,
+                profilePhoto: _profilePhoto?.path,    
+              ),
+              identification: Identification(
+                type: _selectedIdType,
+                idNumber: _idNumberController.text,
+                documentUrl: _idDocument?.path,
+              ),
+              emergencyContact: EmergencyContact(
+                name: _emergencyNameController.text,
+                phone: _emergencyPhoneController.text,
+              ),
+              
+            ),
+    
+            onSuccess: () {
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const Onboarding2(),         
+                  ),
+                );
+
+            },
+          );
+        
+      };
+   // };
+
+   // print('Personal Data: $personalData');
+   // _showSnackBar('Personal details saved successfully!', isError: false);
 
     // TODO: Upload to server
   }
 
   @override
   Widget build(BuildContext context) {
+      final state = ref.watch(onboardingVmProvider);
+
+          ref.listen<UiState>(onboardingVmProvider, (previous, next) {
+
+
+  if (previous?.isLoading != next.isLoading) {
+    
+    if (next.isLoading) {
+      AppUtils.showLoader(context);
+    } else {
+      AppUtils.hideLoader(context);
+    }
+  }
+
+  /// ❌ HANDLE ERROR
+  if (next.error != null && previous?.error != next.error) {
+  //  AppUtils.showToast(context, next.error!);
+  }
+});
+
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
@@ -433,8 +507,58 @@ class _Regis2pageState extends State<Regis2page> {
 
                         const SizedBox(height: 30),
 
-                        // Submit Button
-                        _buildSubmitButton(),
+                             Buttonfield(
+                            text: "Continue",
+                            onPressed: state.isLoading
+    ? null
+    : () {
+       if (!_validateFields()) return;
+     //   if (_formKey.currentState!.validate()) {
+          FocusManager.instance.primaryFocus?.unfocus();
+
+          final vm = ref.read(onboardingVmProvider.notifier);
+
+          vm.onBoarding1(
+            context: context,
+            data: OnboardingData(
+              personal: Personal(
+                gender: _selectedGender,
+                dateOfBirth: _selectedDate != null
+                    ? DateFormat('yyyy-MM-dd').format(_selectedDate!)
+                    : null,
+                nationality: _nationalityController.text,
+                profilePhoto: _profilePhoto?.path,    
+              ),
+              identification: Identification(
+                type: _selectedIdType,
+                idNumber: _idNumberController.text,
+                documentUrl: _idDocument?.path,
+              ),
+              emergencyContact: EmergencyContact(
+                name: _emergencyNameController.text,
+                phone: _emergencyPhoneController.text,
+              ),
+              
+            ),
+    
+            onSuccess: () {
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const HomePage(),         
+                  ),
+                );
+
+            },
+          );
+        
+      },
+                            backgroundColor: const Color(0xFFFF5F6D),
+                            fontStyle: "MavenPro",
+                            fontWeight: FontWeight.w500,
+                          ),
+
+
 
                         const SizedBox(height: 20),
                       ],
@@ -991,50 +1115,7 @@ class _Regis2pageState extends State<Regis2page> {
     );
   }
 
-  Widget _buildSubmitButton() {
-    return Container(
-      width: double.infinity,
-      height: 56,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFFF5F6D), Color(0xFFFF9966)],
-        ),
-        borderRadius: BorderRadius.circular(15),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFFFF5F6D).withOpacity(0.3),
-            blurRadius: 15,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: ElevatedButton(
-        onPressed: _submitForm,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.transparent,
-          shadowColor: Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
-          ),
-        ),
-        child: const Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              'Save Details',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-            ),
-            SizedBox(width: 10),
-            Icon(Icons.arrow_forward, color: Colors.white),
-          ],
-        ),
-      ),
-    );
-  }
+
 }
 
 

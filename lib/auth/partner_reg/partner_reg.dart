@@ -4,10 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:nikait_customer/auth/otpVerify/otp_screen.dart';
 import 'package:nikait_customer/auth/partner_reg/PartnerRegVm.dart';
-import 'package:nikait_customer/auth/partner_reg/regis2page.dart';
+import 'package:nikait_customer/auth/partner_reg/onboarding1.dart';
 import 'package:nikait_customer/data/model/partnerRegReqResp.dart';
 import 'package:nikait_customer/helper/buttonField.dart';
 import 'package:nikait_customer/helper/textField.dart';
+import 'package:nikait_customer/utils/UiState.dart';
+import 'package:nikait_customer/utils/Utility.dart';
 import 'package:nikait_customer/utils/reg_loc_data.dart';
 import 'package:nikait_customer/utils/reg_map_loc_pick.dart';
 
@@ -226,6 +228,26 @@ final FocusNode phoneFocusNode = FocusNode();
   Widget build(BuildContext context) {
 
     final state = ref.watch(partnerRegVmProvider);
+
+
+        ref.listen<UiState>(partnerRegVmProvider, (previous, next) {
+
+
+  if (previous?.isLoading != next.isLoading) {
+    
+    if (next.isLoading) {
+      AppUtils.showLoader(context);
+    } else {
+      AppUtils.hideLoader(context);
+    }
+  }
+
+  /// ❌ HANDLE ERROR
+  if (next.error != null && previous?.error != next.error) {
+  //  AppUtils.showToast(context, next.error!);
+  }
+});
+
       Future<void> _openLocationPicker() async {
   final RegLocData? selectedLocation = await Navigator.push(
     context,

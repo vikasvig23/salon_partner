@@ -19,7 +19,7 @@ class SecureStorageService {
 
   /// SAVE TOKENS
   Future<void> saveTokens({
-    required String accessToken,
+    required String? accessToken,
   //  required String refreshToken,
   }) async {
     await _storage.write(key: _accessTokenKey, value: accessToken);

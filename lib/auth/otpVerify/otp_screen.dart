@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nikait_customer/auth/otpVerify/otpVerifyVm.dart';
 import 'package:nikait_customer/auth/partner_reg/PartnerRegVm.dart';
-import 'package:nikait_customer/auth/partner_reg/regis2page.dart';
+import 'package:nikait_customer/auth/partner_reg/onboarding1.dart';
+import 'package:nikait_customer/auth/phone_login/login.dart';
 import 'package:nikait_customer/auth/phone_login/loginVM.dart';
+import 'package:nikait_customer/data/model/otpVerifyReqResp.dart';
 import 'package:nikait_customer/home_page.dart';
 import 'package:nikait_customer/utils/UiState.dart';
 import 'package:nikait_customer/utils/Utility.dart';
@@ -14,6 +16,8 @@ import '../../theme/dracula_theme.dart';
 class OtpScreen extends ConsumerStatefulWidget {
   final VoidCallback? onContinue;
   final String screen ;
+
+
   
  
   const OtpScreen({
@@ -99,6 +103,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     context: context, 
     phone: vm.phone,
      countryCode: vm.countryCode,
+    /// role: "salon",
       otp: otp, 
        onSuccess: () {
            //  FocusScope.of(context).unfocus();
@@ -118,18 +123,39 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     context: context, 
     phone: partnervm.phone,
      countryCode: partnervm.countryCode,
+      //role: "partner",
       otp: otp, 
        onSuccess: () {
            //  FocusScope.of(context).unfocus();
-             widget.onContinue?.call();
-                  Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (context) => const Regis2page(),         
-    ),
-  );
+
+           final otpVM = ref.read(otpVerifyVMProvider.notifier);
+            final step = otpVM.otpResponse?.partner?.onboardingStep ?? 0;
+
+           if (step == 1){
+              widget.onContinue?.call();
+                              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const Onboarding1(),         
+                ),
+              );
+           } 
+
+            else if (step == 2) {
+    // Navigator.push(
+    //   context,
+    //   MaterialPageRoute(builder: (_) => const Onboarding2()),
+    // );
+       }
+      else {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const HomePage()),
+    );
+  }
  
-  },); //  print("Phone Login OTP: $otp for ${vm.phone}");
+  },
+  ); //  print("Phone Login OTP: $otp for ${vm.phone}");
   }                         
   
 

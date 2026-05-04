@@ -1,4 +1,5 @@
 import 'package:nikait_customer/data/model/loginReqResp.dart';
+import 'package:nikait_customer/data/model/onboardingReqResp.dart';
 import 'package:nikait_customer/data/model/otpVerifyReqResp.dart';
 import 'package:nikait_customer/data/model/partnerRegReqResp.dart';
 import 'package:nikait_customer/data/model/registerReqResp.dart';
@@ -53,17 +54,29 @@ class AuthRepository {
   }
 
 
-  Future<HttpResponse<PartnerResp>> partnerRegister(
-      String name, String email, String countryCode, String phone, PartnerLoc location, PartnerAddress address) {
-    return api.partnerRegister(
-      PartnerReq(
-        name: name,
-        email: email,
-        countryCode: countryCode,
-        phone: phone,
-        location: location,
-        address: address,
-      ),
-    );
-  }
+  Future<HttpResponse<PartnerResp>> partnerRegister( String name, String email, String countryCode, 
+                                 String phone,PartnerLoc location, PartnerAddress address) 
+                                 {
+                                    return api.partnerRegister(
+                                      PartnerReq(
+                                        name: name,
+                                        email: email,
+                                        countryCode: countryCode,
+                                        phone: phone,
+                                        location: location,
+                                        address: address,
+                                      ),
+                                    );
+                                 }
+
+
+  Future<HttpResponse<OnboardingResp>> partnerOnboarding( int id, OnboardingData data) 
+                                 {
+                                    return api.partnerOnboarding(
+                                      OnboardingReq(
+                                        step: id,
+                                        data: data,
+                                      ),
+                                    );
+                                 }
 }
