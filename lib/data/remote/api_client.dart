@@ -25,17 +25,18 @@ class ApiClient {
       ),
 
       ///  Auth Interceptor (future ready)
-      InterceptorsWrapper(
-        onRequest: (options, handler) {
-          // Example: attach token
-          // options.headers["Authorization"] = "Bearer YOUR_TOKEN";
-          return handler.next(options);
-        },
-        onError: (e, handler) {
-          // Handle 401 / global errors here
-          return handler.next(e);
-        },
-      ),
+   InterceptorsWrapper(
+  onResponse: (response, handler) {
+    print("✅ STATUS CODE: ${response.statusCode}");
+    print("📦 RESPONSE: ${response.data}");
+    return handler.next(response);
+  },
+  onError: (e, handler) {
+    print("❌ ERROR CODE: ${e.response?.statusCode}");
+    print("❌ ERROR DATA: ${e.response?.data}");
+    return handler.next(e);
+  },
+),
     ]);
 
 

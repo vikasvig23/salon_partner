@@ -5,6 +5,8 @@ class RegLocData {
   final double longitude;
   final String address;
   final String city;
+  final String state;
+  final String country;
   final String pincode;
 
   RegLocData({
@@ -12,6 +14,8 @@ class RegLocData {
     required this.longitude,
     required this.address,
     required this.city,
+    this.state = '',
+    this.country = '',  
     this.pincode = '',
   });
 }
@@ -23,6 +27,8 @@ class LocationNotifier extends StateNotifier<RegLocData> {
           longitude: -74.0060,
           address: "Manhattan, NY 10001",
           city: "New York",
+          state: "NY",
+          country: "USA",
           pincode: "10001",
         ));
 

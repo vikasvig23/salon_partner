@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nikait_customer/auth/otpVerify/otpVerifyVm.dart';
+import 'package:nikait_customer/auth/partner_reg/PartnerRegVm.dart';
+import 'package:nikait_customer/auth/partner_reg/regis2page.dart';
+import 'package:nikait_customer/auth/phone_login/loginVM.dart';
+import 'package:nikait_customer/home_page.dart';
 import 'package:nikait_customer/utils/UiState.dart';
 import 'package:nikait_customer/utils/Utility.dart';
 import '../../widgets/pin_code_field.dart';
@@ -9,17 +13,18 @@ import '../../theme/dracula_theme.dart';
 
 class OtpScreen extends ConsumerStatefulWidget {
   final VoidCallback? onContinue;
-
+  final String screen ;
   
  
   const OtpScreen({
     super.key,
     this.onContinue,
+    this.screen = "",
   
   });
 
   @override
-  ConsumerState<ConsumerStatefulWidget> createState() => _OtpScreenState();
+  ConsumerState<OtpScreen> createState() => _OtpScreenState();
 }
 
 class _OtpScreenState extends ConsumerState<OtpScreen> {
@@ -27,7 +32,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   Widget build(BuildContext context) {
 
          final state = ref.watch(otpVerifyVMProvider);
-      final vm = ref.watch(otpVerifyVMProvider.notifier);
+      final vm = ref.watch(loginViewModelProvider.notifier);
+       final partnervm = ref.watch(partnerRegVmProvider.notifier);
 
         ref.listen<UiState>(otpVerifyVMProvider, (previous, next) {
 
@@ -53,15 +59,15 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       child: Scaffold(
         appBar: AppBar(title: const Text('OTP Verification')),
         body: Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: const EdgeInsets.all(10.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text('Enter the OTP sent to your phone'),
-              const SizedBox(height: 24),
+              const SizedBox(height: 14),
               Center(
                 child: PinCodeField(
-                  length: 4,
+                  length: 6,
                   controller: otpController,
                   onChanged: (value) {},
                   themeColor: const Color(0xFF44475A),
@@ -88,7 +94,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
        
   final otp = otpController.text;
 
-  ref.read(otpVerifyVMProvider.notifier).OtpVerify(
+  if (widget.screen == "Register") {
+     ref.read(otpVerifyVMProvider.notifier).OtpVerify(
     context: context, 
     phone: vm.phone,
      countryCode: vm.countryCode,
@@ -96,15 +103,44 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
        onSuccess: () {
            //  FocusScope.of(context).unfocus();
              widget.onContinue?.call();
-              context.go('/home');
-  },);
+                  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => const HomePage(),         
+    ),
+  );
+ 
+  },); //  print("Partner Reg OTP: $otp for ${vm.phone}");
+  }
+
+  else if(widget.screen == "partnerReg"){
+     ref.read(otpVerifyVMProvider.notifier).OtpVerify(
+    context: context, 
+    phone: partnervm.phone,
+     countryCode: partnervm.countryCode,
+      otp: otp, 
+       onSuccess: () {
+           //  FocusScope.of(context).unfocus();
+             widget.onContinue?.call();
+                  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => const Regis2page(),         
+    ),
+  );
+ 
+  },); //  print("Phone Login OTP: $otp for ${vm.phone}");
+  }                         
+  
+
+
 
 
  // print("Verify OTP: $otp for ${vm.phone}");
   
  
 
-      },
+      },  
                 child: const Text('Verify'),
               ),
             ],

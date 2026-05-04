@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:nikait_customer/data/model/loginReqResp.dart';
 import 'package:nikait_customer/data/model/otpVerifyReqResp.dart';
+import 'package:nikait_customer/data/model/partnerRegReqResp.dart';
 import 'package:nikait_customer/data/model/registerReqResp.dart';
 
 
@@ -19,16 +20,21 @@ abstract class ApiService {
   factory ApiService(Dio dio, {String baseUrl}) = _ApiService;
 
   @POST("api/auth/salon-login")
-Future<LoginResp> login(
+Future<HttpResponse<LoginResp>> login(
   @Body() LoginReq request,
 );
 
 @POST("api/salon/onboard")
-Future<RegisterResp> register(@Body() Map<String, dynamic> request);
+Future<HttpResponse<RegisterResp>> register(@Body() RegisReq request);
 
 @POST("api/auth/verify-otp")
-  Future<OtpResp> verifyOtp(
+  Future<HttpResponse<OtpResp>> verifyOtp(
   @Body() OtpReq request,
+);
+
+@POST("api/partner/register")
+  Future<HttpResponse<PartnerResp>> partnerRegister(
+  @Body() PartnerReq request,
 );
 
 }

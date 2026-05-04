@@ -5,8 +5,6 @@ import 'package:nikait_customer/repository/authRepository.dart';
 import 'package:nikait_customer/utils/UiState.dart';
 import 'package:nikait_customer/utils/Utility.dart';
 
-
-
 final loginViewModelProvider = StateNotifierProvider<Phoneloginvm, UiState>(
   (ref) => Phoneloginvm(),
 );
@@ -14,106 +12,114 @@ final loginViewModelProvider = StateNotifierProvider<Phoneloginvm, UiState>(
 class Phoneloginvm extends StateNotifier<UiState> {
   final _authRepository = AuthRepository();
 
-    String phone = '';
+  String phone = '';
   String countryCode = '';
   String otp = '';
 
   Phoneloginvm() : super(const UiState());
 
- 
-
- 
-
   Future<void> login({
-     required BuildContext context,
-    required String phone, 
+    required BuildContext context,
+    required String phone,
     required String countryCode,
     required Function() onSuccess,
-    
   }) async {
-
-    this.phone = phone;               // ✅ store
+    this.phone = phone;
     this.countryCode = countryCode;
 
-    if(phone.isEmpty){
-
-      AppUtils.showTopToast(
-          context,
-          message: "Please enter your phone number",
-          bgColor: Colors.redAccent,
-          icon: Icons.error,
-        );
-      
-      state = state.copyWith(
-        error: "Please enter your phone number",
-      );
-      return;
-    }
-  
-   else if (phone.length < 10) {
-      print("Please enter a valid phone number");
-      AppUtils.showTopToast(
-          context,
-          message: "Please enter a valid phone number",
-          bgColor: Colors.redAccent,
-          icon: Icons.error,
-        );
-      
-      state = state.copyWith(
-        error: "Please enter a valid phone number",
-      );
-      return;
-    }
     
+    if (phone.isEmpty) {
+      _showError(context, "Please enter your phone number");
+      return;
+    }
+
+    if (phone.length < 10) {
+      _showError(context, "Please enter a valid phone number");
+      return;
+    }
 
     try {
-    //   FocusScope.of(context).unfocus();
       state = state.copyWith(isLoading: true, error: null);
-        
-    
-    final response =  await _authRepository.login(phone, countryCode);
 
-      state = state.copyWith(
-        isLoading: false,
-        isSuccess: true,
-      );
+      final res = await _authRepository.login(phone, countryCode);
 
-      final otp = response.otp;
-      this.otp = otp;
+      ///  STATUS CODE CHECK (IMPORTANT)
+      if (res.response.statusCode == 200) {
+        final data = res.data;
 
-          AppUtils.showTopToast(
-      context,
-      message: response.message,
-      bgColor: Colors.green,
-      icon: Icons.check_circle,
-    );
-      onSuccess();
-    } catch (e) {
- String errorMessage = "An error occurred. Please try again.";
-      if (e is DioException) {
+        ///  SAFE NULL HANDLING
+        final message = data.message ?? "Success";
+        final otp = data.otp?.toString() ?? "";
+
+        this.otp = otp;
+
+        state = state.copyWith(
+          isLoading: false,
+          isSuccess: true,
+        );
+
+        AppUtils.showTopToast(
+          context,
+          message: message,
+          bgColor: Colors.green,
+          icon: Icons.check_circle,
+        );
+
+        onSuccess();
+      } 
       
+      else {
+        ///  NON-200 RESPONSE
+        _handleApiError(
+          context,
+          "Server error: ${res.response.statusCode}",
+        );
+      }
+    } catch (e) {
+      _handleException(context, e);
+    }
+  }
+
+  ///  CLEAN ERROR HANDLER
+  void _handleException(BuildContext context, Object e) {
+    String errorMessage = "Something went wrong";
+
+    if (e is DioException) {
       final data = e.response?.data;
 
-
-
-      if (data != null && data is Map && data['message'] != null) {
+      if (data is Map && data['message'] != null) {
         errorMessage = data['message'];
+      } else if (e.response?.statusCode != null) {
+        errorMessage = "Error ${e.response?.statusCode}";
       }
     }
-    
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString(),
-        
-        isSuccess: false,
-      );
 
-          AppUtils.showTopToast(
+    _handleApiError(context, errorMessage);
+  }
+
+  void _handleApiError(BuildContext context, String message) {
+    state = state.copyWith(
+      isLoading: false,
+      isSuccess: false,
+      error: message,
+    );
+
+    AppUtils.showTopToast(
       context,
-      message: errorMessage,
+      message: message,
       bgColor: Colors.red,
       icon: Icons.error,
     );
-    }
+  }
+
+  void _showError(BuildContext context, String message) {
+    state = state.copyWith(error: message);
+
+    AppUtils.showTopToast(
+      context,
+      message: message,
+      bgColor: Colors.redAccent,
+      icon: Icons.error,
+    );
   }
 }

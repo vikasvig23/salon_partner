@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:nikait_customer/auth/otpVerify/otpVerifyVm.dart';
+import 'package:nikait_customer/auth/partner_reg/partner_reg.dart';
 import 'package:nikait_customer/auth/phone_login/loginVM.dart';
 import 'package:nikait_customer/helper/pinCodeField.dart';
 import 'package:nikait_customer/utils/UiState.dart';
@@ -165,15 +166,20 @@ String countryCode = '';
                           ),
 
                           // Content area uses remaining space and is not scrollable
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 20),
-                              child: Align(
-                                alignment: Alignment.topCenter,
-                                child: isOtpView ? _buildOtpView() : _buildLoginView(),
-                              ),
-                            ),
-                          ),
+                        Expanded(
+  child: SingleChildScrollView(
+    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+    padding: const EdgeInsets.symmetric(horizontal: 20),
+    child: ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: MediaQuery.of(context).size.height * 0.5,
+      ),
+      child: IntrinsicHeight(
+        child: isOtpView ? _buildOtpView() : _buildLoginView(),
+      ),
+    ),
+  ),
+),
                         ],
                       );
                     },
@@ -321,7 +327,42 @@ String countryCode = '';
                 
                   ),
       
-        const SizedBox.shrink(),
+   //     const SizedBox.shrink(),
+
+         const SizedBox(height: 18),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,  
+              children: [
+                const Center(
+                    child: Text(
+                 
+                "Want to be Salon Partner? ",
+                style: TextStyle(color: Colors.white, fontSize: 12, fontFamily: "MavenPro", fontWeight: FontWeight.w400),
+                textAlign: TextAlign.start,
+              ),
+                ),
+
+               GestureDetector(
+                       onTap: (){
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const PartnerReg()),
+                          );
+                       },
+                      child: const Text(
+                        "Click here.",
+                        style: TextStyle(
+                          color: Colors.blueGrey,
+                          fontSize: 12,
+                          fontFamily: "MavenPro",
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ),
+                
+              ],
+                
+                  ),
       ],
     );
   }

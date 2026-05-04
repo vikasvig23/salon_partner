@@ -46,56 +46,98 @@ class OtpVerifyVm extends StateNotifier<UiState> {
     
     final response =  await _authRepository.verifyOtp(phone, countryCode, otp, role);
 
+     if (response.response.statusCode == 200) {
+        final data = response.data;
 
-      print("API SUCCESS: ${response.message}");
 
-  /// ✅ SAVE TOKEN SAFELY
-  try {
+         try {
     await _storage.saveTokens(
-      accessToken: response.accessToken,
-      refreshToken: response.user.refreshToken,
+      accessToken: data.accessToken,
+   //   refreshToken: data.refreshToken,
     );
   } catch (e) {
     print("Storage Error: $e");
   }
 
-
-      state = state.copyWith(
-        isLoading: false,
-        isSuccess: true,
-      );
-
-
-
-    //  await _storage.saveTokens(
-    //     accessToken: response.accessToken,
-    //     refreshToken: response.user.refreshToken,
-    //   );
-
-          AppUtils.showTopToast(
-      context,
-      message: response.message,
-      bgColor: Colors.green,
-      icon: Icons.check_circle,
-    );
-      onSuccess();
-    } 
-    catch (e) {
-   
+        ///  SAFE NULL HANDLING
+        final message = data.message ?? "Success";
     
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString(),
-        
-        isSuccess: false,
-      );
+    
 
-          AppUtils.showTopToast(
+
+        state = state.copyWith(
+          isLoading: false,
+          isSuccess: true,
+        );
+
+        AppUtils.showTopToast(
+          context,
+          message: message,
+          bgColor: Colors.green,
+          icon: Icons.check_circle,
+        );
+
+        onSuccess();
+      } 
+      
+      else {
+        ///  NON-200 RESPONSE
+        _handleApiError(
+          context,
+          "Server error: ${response.response.statusCode}",
+        );
+      }
+
+
+   
+    } 
+    catch (e)  {
+      _handleException(context, e);
+    }
+  }
+
+
+  
+  ///  CLEAN ERROR HANDLER
+  void _handleException(BuildContext context, Object e) {
+    String errorMessage = "Something went wrong";
+
+    if (e is DioException) {
+      final data = e.response?.data;
+
+      if (data is Map && data['message'] != null) {
+        errorMessage = data['message'];
+      } else if (e.response?.statusCode != null) {
+        errorMessage = "Error ${e.response?.statusCode}";
+      }
+    }
+
+    _handleApiError(context, errorMessage);
+  }
+
+  void _handleApiError(BuildContext context, String message) {
+    state = state.copyWith(
+      isLoading: false,
+      isSuccess: false,
+      error: message,
+    );
+
+    AppUtils.showTopToast(
       context,
-      message: e.toString(),
+      message: message,
       bgColor: Colors.red,
       icon: Icons.error,
     );
-    }
+  }
+
+  void _showError(BuildContext context, String message) {
+    state = state.copyWith(error: message);
+
+    AppUtils.showTopToast(
+      context,
+      message: message,
+      bgColor: Colors.redAccent,
+      icon: Icons.error,
+    );
   }
 }
