@@ -1,3 +1,6 @@
+import 'package:nikait_customer/data/model/createService.dart';
+import 'package:nikait_customer/data/model/getCategories.dart';
+import 'package:nikait_customer/data/model/getServiceResp.dart';
 import 'package:nikait_customer/data/model/loginReqResp.dart';
 import 'package:nikait_customer/data/model/onboardingReqResp.dart';
 import 'package:nikait_customer/data/model/otpVerifyReqResp.dart';
@@ -79,4 +82,29 @@ class AuthRepository {
                                       ),
                                     );
                                  }
+
+ Future<HttpResponse<getCategoryResp>> getCategories() {
+  return api.getCategories();
+}                       
+
+  Future<HttpResponse<CreateServiceResp>> createServiceApi( String name, String Disc, int price, int duration,
+ String providerType, String category, List<AddOnReq> addOns) 
+                                 {
+                                    return api.createService(
+                                      createServiceReq(
+                                        name: name,
+                                        description: Disc,
+                                        price: price,
+                                        duration: duration,
+                                        providerType: providerType,
+                                        category: category,
+                                        addOns: addOns,
+                                      ),
+                                    );
+                                 }
+
+
+  Future<HttpResponse<GetServicesResp>> getServiceApi() {
+  return api.getSalonServices();
+}                                      
 }

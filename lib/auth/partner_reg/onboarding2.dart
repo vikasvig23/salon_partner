@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nikait_customer/auth/partner_reg/OnboardingVM.dart';
 import 'package:nikait_customer/data/model/onboardingReqResp.dart';
 import 'package:nikait_customer/helper/buttonField.dart';
-import 'package:nikait_customer/home_page.dart';
+import 'package:nikait_customer/ui/home/home_page.dart';
 import 'package:nikait_customer/utils/UiState.dart';
 import 'package:nikait_customer/utils/Utility.dart';
 

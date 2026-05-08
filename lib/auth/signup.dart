@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nikait_customer/auth/auth_notifier.dart';
-import '../home_page.dart';
+import '../ui/home/home_page.dart';
 import '../widgets/social_login_buttons.dart';
 import '../theme/dracula_theme.dart';
 

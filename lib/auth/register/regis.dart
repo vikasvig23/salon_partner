@@ -7,7 +7,7 @@ import 'package:nikait_customer/auth/otpVerify/otp_screen.dart';
 import 'package:nikait_customer/auth/partner_reg/onboarding1.dart';
 import 'package:nikait_customer/auth/register/regisVm.dart';
 import 'package:nikait_customer/data/model/registerReqResp.dart';
-import 'package:nikait_customer/home_page.dart';
+import 'package:nikait_customer/ui/home/home_page.dart';
 import 'package:nikait_customer/utils/UiState.dart';
 import 'package:nikait_customer/utils/Utility.dart';
 import 'dart:io';

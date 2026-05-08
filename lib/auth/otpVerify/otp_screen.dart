@@ -7,7 +7,8 @@ import 'package:nikait_customer/auth/partner_reg/onboarding1.dart';
 import 'package:nikait_customer/auth/phone_login/login.dart';
 import 'package:nikait_customer/auth/phone_login/loginVM.dart';
 import 'package:nikait_customer/data/model/otpVerifyReqResp.dart';
-import 'package:nikait_customer/home_page.dart';
+import 'package:nikait_customer/route/bottomNav.dart';
+import 'package:nikait_customer/ui/home/home_page.dart';
 import 'package:nikait_customer/utils/UiState.dart';
 import 'package:nikait_customer/utils/Utility.dart';
 import '../../widgets/pin_code_field.dart';
@@ -150,7 +151,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       else {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const HomePage()),
+      MaterialPageRoute(builder: (_) => const Bottomnav()),
     );
   }
  

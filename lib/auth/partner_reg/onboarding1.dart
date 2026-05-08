@@ -11,7 +11,7 @@ import 'package:nikait_customer/auth/partner_reg/onboarding2.dart';
 import 'package:nikait_customer/data/model/onboardingReqResp.dart';
 import 'package:nikait_customer/helper/buttonField.dart';
 import 'package:nikait_customer/helper/textField.dart';
-import 'package:nikait_customer/home_page.dart';
+import 'package:nikait_customer/ui/home/home_page.dart';
 import 'package:nikait_customer/utils/UiState.dart';
 import 'package:nikait_customer/utils/Utility.dart';
 

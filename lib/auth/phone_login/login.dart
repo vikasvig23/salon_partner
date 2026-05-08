@@ -8,10 +8,11 @@ import 'package:nikait_customer/auth/partner_reg/onboarding2.dart';
 import 'package:nikait_customer/auth/partner_reg/partner_reg.dart';
 import 'package:nikait_customer/auth/phone_login/loginVM.dart';
 import 'package:nikait_customer/helper/pinCodeField.dart';
+import 'package:nikait_customer/route/bottomNav.dart';
 import 'package:nikait_customer/utils/UiState.dart';
 import 'package:nikait_customer/utils/Utility.dart';
 import 'dart:math';
-import '../../home_page.dart';
+import '../../ui/home/home_page.dart';
 import '../../theme/dracula_theme.dart';
 import '../register/regis.dart';
 
@@ -445,7 +446,7 @@ String countryCode = '';
       else {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const HomePage()),
+      MaterialPageRoute(builder: (_) => const Bottomnav()),
     );
   }
   },);
