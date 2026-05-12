@@ -1,4 +1,4 @@
-package com.example.nikait_customer
+package com.example.nikait_salon
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -176,7 +176,7 @@ class _ApiService implements ApiService {
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            'api/categories/getCategories',
+            'api/admin/getCategories',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -196,15 +196,37 @@ class _ApiService implements ApiService {
 
   @override
   Future<HttpResponse<CreateServiceResp>> createService(
-    createServiceReq request,
+    String name,
+    String description,
+    int price,
+    int duration,
+    String providerType,
+    String category,
+    String addOns,
+    MultipartFile? image,
   ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
+    queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
-    final _data = <String, dynamic>{};
-    _data.addAll(request.toJson());
+    final _data = FormData();
+    _data.fields.add(MapEntry('name', name));
+    _data.fields.add(MapEntry('description', description));
+    _data.fields.add(MapEntry('price', price.toString()));
+    _data.fields.add(MapEntry('duration', duration.toString()));
+    _data.fields.add(MapEntry('providerType', providerType));
+    _data.fields.add(MapEntry('category', category));
+    _data.fields.add(MapEntry('addOns', addOns));
+    if (image != null) {
+      _data.files.add(MapEntry('image', image));
+    }
     final _options = _setStreamType<HttpResponse<CreateServiceResp>>(
-      Options(method: 'POST', headers: _headers, extra: _extra)
+      Options(
+            method: 'POST',
+            headers: _headers,
+            extra: _extra,
+            contentType: 'multipart/form-data',
+          )
           .compose(
             _dio.options,
             'api/services/createService',

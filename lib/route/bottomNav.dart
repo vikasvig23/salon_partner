@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nikait_customer/ui/home/home_page.dart';
+import 'package:nikait_customer/ui/profile/profileScreen.dart';
 import 'package:nikait_customer/ui/services/servicePage.dart';
 
 
@@ -17,7 +18,7 @@ class _BottomnavState extends State<Bottomnav> {
   List ScreenList=[
     const HomePage(),
      const ServiceScreen(),
-    // const Setting(),
+     const Profilescreen(),
 
 
   ];
@@ -42,7 +43,7 @@ class _BottomnavState extends State<Bottomnav> {
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home),label: "Home"),
           BottomNavigationBarItem(icon: Icon(Icons.design_services_outlined),label: "Services"),
-          BottomNavigationBarItem(icon: Icon(Icons.attach_money),label: "Earnings"),
+        //  BottomNavigationBarItem(icon: Icon(Icons.attach_money),label: "Earnings"),
           BottomNavigationBarItem(icon: Icon(Icons.person),label: "Profile"),
         ],
       ),

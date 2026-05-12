@@ -58,6 +58,7 @@ ServiceDataResp _$ServiceDataRespFromJson(Map<String, dynamic> json) =>
     ServiceDataResp(
       name: json['name'] as String,
       description: json['description'] as String,
+      imageUrl: json['image_thumbnail'] as String,
       category: json['category'] as String,
       price: (json['price'] as num).toInt(),
       duration: (json['duration'] as num).toInt(),
@@ -78,6 +79,7 @@ Map<String, dynamic> _$ServiceDataRespToJson(ServiceDataResp instance) =>
     <String, dynamic>{
       'name': instance.name,
       'description': instance.description,
+      'image_thumbnail': instance.imageUrl,
       'category': instance.category,
       'price': instance.price,
       'duration': instance.duration,

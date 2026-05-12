@@ -33,22 +33,37 @@ Future<HttpResponse<RegisterResp>> register(@Body() RegisReq request);
 @POST("api/partner/register") 
   Future<HttpResponse<PartnerResp>> partnerRegister(
   @Body() PartnerReq request,
-);
+);                                                             
     
-@POST("api/partner/onboarding")
-  Future<HttpResponse<OnboardingResp>> partnerOnboarding( 
-
-  @Body() OnboardingReq request,
+@POST("api/partner/onboarding")                         
+  Future<HttpResponse<OnboardingResp>> partnerOnboarding(  
+  @Body() OnboardingReq request,                                                                                         
 );  
-
-@GET("api/categories/getCategories")
+ 
+@GET("api/admin/getCategories")
 Future<HttpResponse<getCategoryResp>> getCategories();
 
 
+@MultiPart()
 @POST("api/services/createService")
-  Future<HttpResponse<CreateServiceResp>> createService(
-  @Body() createServiceReq request,
-);  
+Future<HttpResponse<CreateServiceResp>> createService(
+
+  @Part(name: "name") String name,
+
+  @Part(name: "description") String description,
+
+  @Part(name: "price") int price,
+
+  @Part(name: "duration") int duration,
+
+  @Part(name: "providerType") String providerType,
+
+  @Part(name: "category") String category,
+
+   @Part(name: "addOns") String addOns,
+
+  @Part(name: "image") MultipartFile? image,
+);
 
 @GET("api/services/getProviderServices")
 Future<HttpResponse<GetServicesResp>> getSalonServices();
@@ -56,4 +71,4 @@ Future<HttpResponse<GetServicesResp>> getSalonServices();
 
 
 
-//+916882265256
+//+916882265256   

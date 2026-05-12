@@ -68,7 +68,11 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('Enter the OTP sent to your phone'),
+              Center(
+          child : Text("OTP send to ${vm.countryCode} ${vm.phone}",
+            style: TextStyle(color:Colors.white, fontSize: 22, fontFamily: "MavenPro", fontWeight: FontWeight.w500)),
+
+        ),
               const SizedBox(height: 14),
               Center(
                 child: PinCodeField(

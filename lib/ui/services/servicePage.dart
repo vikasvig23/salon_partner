@@ -1,13 +1,21 @@
+import 'dart:developer';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nikait_customer/data/model/createService.dart';
 import 'package:nikait_customer/data/model/getCategories.dart';
+import 'package:nikait_customer/data/model/getServiceResp.dart';
+import 'package:nikait_customer/helper/getDummyImage.dart';
 import 'package:nikait_customer/utils/UiState.dart';
 import 'package:nikait_customer/utils/Utility.dart';
 import 'package:nikait_customer/ui/services/serviceVM.dart';
 
-// ─── Service Model ──────────────────────────────────────────────────────────
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+
 class Service {
   final String id;
   final String name;
@@ -38,23 +46,7 @@ class Service {
   });
 }
 
-// ─── AddOn Model ────────────────────────────────────────────────────────────
-class AddOn {
-  final String name;
-  final double price;
 
-  AddOn({
-    required this.name,
-    required this.price,
-  });
-
-  Map<String, dynamic> toJson() => {
-        'name': name,
-        'price': price,
-      };
-}
-
-// ─── Category Model ─────────────────────────────────────────────────────────
 class ServiceCategory {
   final String id;
   final String name;
@@ -71,22 +63,6 @@ class ServiceCategory {
   });
 }
 
-// ─── Category Option for Dropdown ───────────────────────────────────────────
-class CategoryOption {
-  final String id;
-  final String name;
-  final IconData icon;
-  final Color color;
-
-  CategoryOption({
-    required this.id,
-    required this.name,
-    required this.icon,
-    required this.color,
-  });
-}
-
-// ─── Services Management Screen ─────────────────────────────────────────────
 class ServiceScreen extends ConsumerStatefulWidget {
   const ServiceScreen({Key? key}) : super(key: key);
 
@@ -95,12 +71,8 @@ class ServiceScreen extends ConsumerStatefulWidget {
       _ServiceScreenState();
 }
 
-class _ServiceScreenState extends ConsumerState<ServiceScreen> {
-
-
-
-
-   List<AddOnReq> _addOns = [];
+class _ServiceScreenState
+    extends ConsumerState<ServiceScreen> {
   // Colors
   static const Color primary = Color(0xFFCB202D);
   static const Color bg = Color(0xFFF5F6FA);
@@ -110,95 +82,37 @@ class _ServiceScreenState extends ConsumerState<ServiceScreen> {
   // Expanded categories tracking
   final Set<String> _expandedCategories = {};
 
-  // Partner ID (this would come from logged-in user)
-  final String _partnerId = '69f1dec0b4445f9251cb69d1';
-
-  // Available categories for dropdown
-  final List<CategoryOption> _availableCategories = [
-    CategoryOption(
-      id: '69f2e9d327d12c2188bd43a0',
-      name: 'Hair Services',
-      icon: Icons.content_cut,
-      color: const Color(0xFFFF6B6B),
-    ),
-    CategoryOption(
-      id: '69f2e9d327d12c2188bd43a1',
-      name: 'Facial & Skin Care',
-      icon: Icons.face_retouching_natural,
-      color: const Color(0xFF6C63FF),
-    ),
-    CategoryOption(
-      id: '69f2e9d327d12c2188bd43a2',
-      name: 'Makeup Services',
-      icon: Icons.auto_awesome,
-      color: const Color(0xFFE91E8C),
-    ),
-    CategoryOption(
-      id: '69f2e9d327d12c2188bd43a3',
-      name: 'Spa & Massage',
-      icon: Icons.spa,
-      color: const Color(0xFF10B981),
-    ),
-    CategoryOption(
-      id: '69f2e9d327d12c2188bd43a4',
-      name: 'Nail Services',
-      icon: Icons.colorize,
-      color: const Color(0xFFF59E0B),
-    ),
-    CategoryOption(
-      id: '69f2e9d327d12c2188bd43a5',
-      name: 'Hair Color',
-      icon: Icons.brush,
-      color: const Color(0xFF3B82F6),
-    ),
+  // Color palette for categories
+  final List<Color> _categoryColors = [
+    const Color(0xFFFF6B6B),
+    const Color(0xFF6C63FF),
+    const Color(0xFFE91E8C),
+    const Color(0xFF10B981),
+    const Color(0xFFF59E0B),
+    const Color(0xFF3B82F6),
   ];
 
-  // Duration options in minutes
-  final List<int> _durationOptions = [
-    15, 30, 45, 60, 75, 90, 105, 120, 150, 180, 210, 240
+  // Icon palette for categories
+  final List<IconData> _categoryIcons = [
+    Icons.content_cut,
+    Icons.face_retouching_natural,
+    Icons.auto_awesome,
+    Icons.spa,
+    Icons.colorize,
+    Icons.brush,
   ];
 
-  // Dummy data
-  final List<ServiceCategory> _categories = [
-    ServiceCategory(
-      id: '1',
-      name: 'Hair Services',
-      icon: Icons.content_cut,
-      color: const Color(0xFFFF6B6B),
-      services: [
-        Service(
-          id: '1-1',
-          name: 'Basic Haircut',
-          description: 'Simple haircut with styling',
-          price: 399,
-          duration: 30,
-          partnerId: '69f1dec0b4445f9251cb69d1',
-          category: '69f2e9d327d12c2188bd43a0',
-          categoryName: 'Hair Services',
-        ),
-      ],
-    ),
-    ServiceCategory(
-      id: '2',
-      name: 'Facial & Skin Care',
-      icon: Icons.face_retouching_natural,
-      color: const Color(0xFF6C63FF),
-      services: [
-        Service(
-          id: '2-1',
-          name: 'Basic Facial',
-          description: 'Deep cleansing facial',
-          price: 899,
-          duration: 45,
-          partnerId: '69f1dec0b4445f9251cb69d1',
-          category: '69f2e9d327d12c2188bd43a1',
-          categoryName: 'Facial & Skin Care',
-        ),
-      ],
-    ),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    // Fetch services on screen load
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(serviceVMProvider.notifier).getServices(context: context);
+    });
+  }
 
-  void _toggleCategory(String categoryId) {
+  void _toggleCategory(String? categoryId) {
+    if (categoryId == null) return;
     setState(() {
       if (_expandedCategories.contains(categoryId)) {
         _expandedCategories.remove(categoryId);
@@ -207,24 +121,22 @@ class _ServiceScreenState extends ConsumerState<ServiceScreen> {
       }
     });
   }
-  
-  @override
-void initState() {
-  super.initState();
 
-  Future.microtask(() {
-    ref.read(serviceVMProvider.notifier).getServices(
-      context: context,
-    );
-  });
-}
+  Color _getCategoryColor(int index) {
+    return _categoryColors[index % _categoryColors.length];
+  }
+
+  IconData _getCategoryIcon(int index) {
+    return _categoryIcons[index % _categoryIcons.length];
+  }
 
   @override
   Widget build(BuildContext context) {
 
-              ref.listen<UiState>(serviceVMProvider, (previous, next) {
 
+          ref.listen<UiState>(serviceVMProvider, (previous, next) {
 
+  ///  ONLY trigger when loading state changes
   if (previous?.isLoading != next.isLoading) {
     
     if (next.isLoading) {
@@ -239,6 +151,8 @@ void initState() {
   //  AppUtils.showToast(context, next.error!);
   }
 });
+    final uiState = ref.watch(serviceVMProvider);
+    final vm = ref.read(serviceVMProvider.notifier);
 
     return Scaffold(
       backgroundColor: bg,
@@ -246,9 +160,15 @@ void initState() {
         child: Column(
           children: [
             _buildHeader(),
-         //   _buildStatsBar(),
+            _buildStatsBar(vm.services),
             Expanded(
-              child: _buildCategoriesList(),
+              child: uiState.isLoading
+                  ? _buildLoadingState()
+                  : uiState.error != null
+                      ? _buildErrorState(uiState.error!)
+                      : vm.services == null || vm.services!.isEmpty
+                          ? _buildEmptyState()
+                          : _buildCategoriesList(vm.services!),
             ),
           ],
         ),
@@ -286,44 +206,41 @@ void initState() {
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Row(
-            children: [
-              IconButton(
-                icon: const Icon(Icons.arrow_back, color: Colors.white),
-                onPressed: () => Navigator.pop(context),
-              ),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Services Management',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-                    SizedBox(height: 4),
-                    Text(
-                      'Manage your service categories & offerings',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ],
+          IconButton(
+            icon: const Icon(Icons.arrow_back, color: Colors.white),
+            onPressed: () => Navigator.pop(context),
+          ),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Services Management',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.5,
+                  ),
                 ),
-              ),
-              IconButton(
-                icon: const Icon(Icons.search, color: Colors.white, size: 24),
-                onPressed: () {},
-              ),
-            ],
+                SizedBox(height: 4),
+                Text(
+                  'Manage your service categories & offerings',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.refresh, color: Colors.white, size: 24),
+            onPressed: () {
+              ref.read(serviceVMProvider.notifier).getServices(context: context);
+            },
           ),
         ],
       ),
@@ -331,14 +248,19 @@ void initState() {
   }
 
   // ─── STATS BAR ───────────────────────────────────────────────────────────
-  Widget _buildStatsBar() {
-    final totalServices = _categories.fold<int>(
-        0, (sum, category) => sum + category.services.length);
-    final activeServices = _categories.fold<int>(
-        0,
-        (sum, category) =>
-            sum +
-            category.services.where((service) => service.isActive).length);
+  Widget _buildStatsBar(List<CategoryData>? categories) {
+    final totalServices = categories?.fold<int>(
+            0, (sum, category) => sum + (category.services?.length ?? 0)) ??
+        0;
+    final activeServices = categories?.fold<int>(
+            0,
+            (sum, category) =>
+                sum +
+                (category.services
+                        ?.where((service) => service.status == true)
+                        .length ??
+                    0)) ??
+        0;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -348,7 +270,7 @@ void initState() {
             child: _buildStatItem(
               icon: Icons.category,
               label: 'Categories',
-              value: '${_categories.length}',
+              value: '${categories?.length ?? 0}',
               color: const Color(0xFF6C63FF),
             ),
           ),
@@ -420,20 +342,146 @@ void initState() {
     );
   }
 
+  // ─── LOADING STATE ───────────────────────────────────────────────────────
+  Widget _buildLoadingState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const CircularProgressIndicator(
+            valueColor: AlwaysStoppedAnimation<Color>(primary),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'Loading services...',
+            style: TextStyle(
+              fontSize: 16,
+              color: Colors.grey.shade600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ─── ERROR STATE ─────────────────────────────────────────────────────────
+  Widget _buildErrorState(String error) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: Colors.red.shade50,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.error_outline,
+                size: 64,
+                color: Colors.red.shade400,
+              ),
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              'Error Loading Services',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: textDark,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              error,
+              style: TextStyle(
+                fontSize: 14,
+                color: Colors.grey.shade600,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton.icon(
+              onPressed: () {
+                ref.read(serviceVMProvider.notifier).getServices(context: context);
+              },
+              icon: const Icon(Icons.refresh),
+              label: const Text('Retry'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: primary,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ─── EMPTY STATE ─────────────────────────────────────────────────────────
+  Widget _buildEmptyState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.grey.shade100,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.category_outlined,
+              size: 64,
+              color: Colors.grey.shade400,
+            ),
+          ),
+          const SizedBox(height: 24),
+          const Text(
+            'No Services Found',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              color: textDark,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Add your first service to get started',
+            style: TextStyle(
+              fontSize: 14,
+              color: Colors.grey.shade600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   // ─── CATEGORIES LIST ─────────────────────────────────────────────────────
-  Widget _buildCategoriesList() {
+  Widget _buildCategoriesList(List<CategoryData> categories) {
     return ListView.builder(
       padding: const EdgeInsets.all(16),
-      itemCount: _categories.length,
+      itemCount: categories.length,
       itemBuilder: (context, index) {
-        return _buildCategoryCard(_categories[index]);
+        return _buildCategoryCard(categories[index], index);
       },
     );
   }
 
-  Widget _buildCategoryCard(ServiceCategory category) {
+  Widget _buildCategoryCard(CategoryData category, int index) {
     final isExpanded = _expandedCategories.contains(category.id);
-    final vm = ref.read(serviceVMProvider.notifier);
+    final categoryColor = _getCategoryColor(index);
+    final categoryIcon = _getCategoryIcon(index);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -459,8 +507,8 @@ void initState() {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    category.color.withOpacity(0.1),
-                    category.color.withOpacity(0.05),
+                    categoryColor.withOpacity(0.1),
+                    categoryColor.withOpacity(0.05),
                   ],
                 ),
                 borderRadius: BorderRadius.vertical(
@@ -470,28 +518,52 @@ void initState() {
               ),
               child: Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: category.color.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(category.icon, color: category.color, size: 24),
-                  ),
+                  // Category Image or Icon
+                  category.imageUrl != null && category.imageUrl!.isNotEmpty
+                      ? ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Image.network(
+                            category.imageUrl!,
+                            width: 50,
+                            height: 50,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Container(
+                                width: 50,
+                                height: 50,
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: categoryColor.withOpacity(0.2),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Icon(
+                                  categoryIcon,
+                                  color: categoryColor,
+                                  size: 24,
+                                ),
+                              );
+                            },
+                          ),
+                        )
+                      : Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: categoryColor.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            categoryIcon,
+                            color: categoryColor,
+                            size: 24,
+                          ),
+                        ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          vm.category != null
-      ? (vm.category!
-              .firstWhere(
-                (c) => c.id == category.id,
-              )
-              .name ??
-          "")
-      : "",
+                          category.name ?? 'Unknown Category',
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
@@ -500,7 +572,7 @@ void initState() {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '${category.services.length} services',
+                          '${category.services?.length ?? 0} services',
                           style: const TextStyle(
                             fontSize: 12,
                             color: textMid,
@@ -511,7 +583,7 @@ void initState() {
                   ),
                   IconButton(
                     icon: const Icon(Icons.add_circle, color: primary, size: 22),
-                    onPressed: () => _showAddServiceDialog(category),
+                    onPressed: () => _showAddServiceDialog(null),
                     tooltip: 'Add Service',
                   ),
                   Icon(
@@ -526,10 +598,10 @@ void initState() {
           ),
 
           // Services List (Expanded)
-          if (isExpanded) ...[
+          if (isExpanded && category.services != null) ...[
             Divider(height: 1, color: Colors.grey.shade200),
-            ...category.services.map((service) {
-              return _buildServiceTile(service, category);
+            ...category.services!.map((service) {
+              return _buildServiceTile(service, categoryColor);
             }).toList(),
           ],
         ],
@@ -537,136 +609,7 @@ void initState() {
     );
   }
 
-  Widget _buildServiceTile(Service service, ServiceCategory category) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: Colors.grey.shade100),
-        ),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        service.name,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: textDark,
-                        ),
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: service.isActive
-                            ? const Color(0xFF10B981).withOpacity(0.1)
-                            : Colors.grey.shade200,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        service.isActive ? 'Active' : 'Inactive',
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: service.isActive
-                              ? const Color(0xFF10B981)
-                              : textMid,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  service.description,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: textMid,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Icon(Icons.currency_rupee, size: 14, color: category.color),
-                    Text(
-                      '${service.price.toStringAsFixed(0)}',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: category.color,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    const Icon(Icons.access_time, size: 14, color: textMid),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${service.duration} mins',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: textMid,
-                      ),
-                    ),
-                    if (service.addOns.isNotEmpty) ...[
-                      const SizedBox(width: 16),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.orange.shade100,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          '${service.addOns.length} Add-ons',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.orange.shade800,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Column(
-            children: [
-              IconButton(
-                icon: const Icon(Icons.edit_outlined, size: 20),
-                color: category.color,
-                onPressed: () => _showEditServiceDialog(service, category),
-                tooltip: 'Edit',
-              ),
-              IconButton(
-                icon: const Icon(Icons.delete_outline, size: 20),
-                color: Colors.red,
-                onPressed: () => _showDeleteServiceDialog(service),
-                tooltip: 'Delete',
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ─── ADD/EDIT SERVICE DIALOG ─────────────────────────────────────────────
-  void _showAddServiceDialog(ServiceCategory? category, [Service? service]) {
+    void _showAddServiceDialog(ServiceCategory? category, [Service? service]) {
 
        final state = ref.watch(serviceVMProvider);
 
@@ -1020,26 +963,26 @@ void initState() {
             ElevatedButton(
               onPressed:state.isLoading
     ? null
-    : () {
+    : () async {
      //  _showAddServiceDialog(null),
      //   if (_formKey.currentState!.validate()) {
           FocusManager.instance.primaryFocus?.unfocus();
 
           final vm = ref.read(serviceVMProvider.notifier);
 
-          vm.postcreateService(
-            context: context,
+          final multipartImage = await getDummyImage();
 
-              name: nameController.text,
-              description: descriptionController.text,
-               price: priceController.text.isEmpty ? 0 : int.parse(priceController.text),
-              duration: selectedDuration,
-              category: category != null ? category.id : selectedCategory!.id,
-              addOns: _addOns,
-
-            onSuccess: () => Navigator.pop(context),
-            
-          );
+              vm.postcreateService(
+                context: context,
+                name: nameController.text,
+                description: descriptionController.text,
+                price: int.parse(priceController.text),
+                duration: selectedDuration,
+                category: selectedCategory!.id,
+                addOns: addOns,
+                image: multipartImage,
+                onSuccess: () {},
+              );
         
       },
               
@@ -1091,9 +1034,204 @@ void initState() {
       ),
     );
   }
+ void _showEditServiceDialog(Service service, ServiceCategory category) {
+    _showAddServiceDialog(category, service);
+  }
 
-  // ─── CATEGORY PICKER BOTTOM SHEET ───────────────────────────────────────
-void _showCategoryPicker(
+
+   void _showAddAddonDialog(Function(AddOnReq) onAdd) {
+
+  final nameController = TextEditingController();
+  final priceController = TextEditingController();
+
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+
+      title: const Text('Add Add-on'),
+
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+
+          TextField(
+            controller: nameController,
+            decoration: InputDecoration(
+              labelText: 'Add-on Name',
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              prefixIcon: const Icon(Icons.add_circle_outline),
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
+          TextField(
+            controller: priceController,
+            keyboardType: TextInputType.number,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+            ],
+            decoration: InputDecoration(
+              labelText: 'Price',
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              prefixIcon: const Icon(Icons.currency_rupee),
+            ),
+          ),
+        ],
+      ),
+
+      actions: [
+
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+
+        ElevatedButton(
+          onPressed: () {
+
+            if (nameController.text.isNotEmpty &&
+                priceController.text.isNotEmpty) {
+
+              onAdd(
+                AddOnReq(
+                  name: nameController.text,
+                  price: int.parse(priceController.text),
+                ),
+              );
+
+              Navigator.pop(context);
+            }
+          },
+
+          style: ElevatedButton.styleFrom(
+            backgroundColor: primary,
+            foregroundColor: Colors.white,
+          ),
+
+          child: const Text('Add'),
+        ),
+      ],
+    ),
+  );
+}
+
+    final List<int> _durationOptions = [
+    15, 30, 45, 60, 75, 90, 105, 120, 150, 180, 210, 240
+  ];
+
+
+    void _showDurationPicker(
+    BuildContext context,
+    int selected,
+    Function(int) onSelect,
+  ) {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Handle bar
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              'Select Duration',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w900,
+                color: textDark,
+              ),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              height: 300,
+              child: GridView.builder(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 3,
+                  childAspectRatio: 2,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                ),
+                itemCount: _durationOptions.length,
+                itemBuilder: (context, index) {
+                  final duration = _durationOptions[index];
+                  final isSelected = duration == selected;
+                  return InkWell(
+                    onTap: () {
+                      onSelect(duration);
+                      Navigator.pop(context);
+                    },
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: isSelected
+                            ? const LinearGradient(
+                                colors: [Color(0xFFCB202D), Color(0xFFFF6B35)],
+                              )
+                            : null,
+                        color: isSelected ? null : Colors.grey.shade100,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: isSelected ? primary : Colors.transparent,
+                          width: 2,
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            '$duration',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w900,
+                              color: isSelected ? Colors.white : textDark,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'mins',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: isSelected ? Colors.white70 : textMid,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+        ),
+      ),
+    );
+  }
+
+
+  void _showCategoryPicker(
   BuildContext context,
   ServiceData? selectedCategory,
   Function(ServiceData) onSelect,
@@ -1216,233 +1354,136 @@ void _showCategoryPicker(
 );
   }
 
-  // ─── DURATION PICKER BOTTOM SHEET ───────────────────────────────────────
-  void _showDurationPicker(
-    BuildContext context,
-    int selected,
-    Function(int) onSelect,
-  ) {
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+  Widget _buildServiceTile(ServiceItem service, Color categoryColor) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Colors.grey.shade100),
+        ),
       ),
-      builder: (context) => Container(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Handle bar
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Select Duration',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w900,
-                color: textDark,
-              ),
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              height: 300,
-              child: GridView.builder(
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
-                  childAspectRatio: 2,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
-                ),
-                itemCount: _durationOptions.length,
-                itemBuilder: (context, index) {
-                  final duration = _durationOptions[index];
-                  final isSelected = duration == selected;
-                  return InkWell(
-                    onTap: () {
-                      onSelect(duration);
-                      Navigator.pop(context);
-                    },
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: isSelected
-                            ? const LinearGradient(
-                                colors: [Color(0xFFCB202D), Color(0xFFFF6B35)],
-                              )
-                            : null,
-                        color: isSelected ? null : Colors.grey.shade100,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: isSelected ? primary : Colors.transparent,
-                          width: 2,
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        service.name ?? 'Unnamed Service',
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: textDark,
                         ),
                       ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            '$duration',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w900,
-                              color: isSelected ? Colors.white : textDark,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'mins',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: isSelected ? Colors.white70 : textMid,
-                            ),
-                          ),
-                        ],
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: service.status == true
+                            ? const Color(0xFF10B981).withOpacity(0.1)
+                            : Colors.grey.shade200,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        service.status == true ? 'Active' : 'Inactive',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: service.status == true
+                              ? const Color(0xFF10B981)
+                              : textMid,
+                        ),
                       ),
                     ),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 10),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ─── ADD ADDON DIALOG ────────────────────────────────────────────────────
- void _showAddAddonDialog(Function(AddOnReq) onAdd) {
-
-  final nameController = TextEditingController();
-  final priceController = TextEditingController();
-
-  showDialog(
-    context: context,
-    builder: (context) => AlertDialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
-
-      title: const Text('Add Add-on'),
-
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-
-          TextField(
-            controller: nameController,
-            decoration: InputDecoration(
-              labelText: 'Add-on Name',
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              prefixIcon: const Icon(Icons.add_circle_outline),
-            ),
-          ),
-
-          const SizedBox(height: 12),
-
-          TextField(
-            controller: priceController,
-            keyboardType: TextInputType.number,
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-            ],
-            decoration: InputDecoration(
-              labelText: 'Price',
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              prefixIcon: const Icon(Icons.currency_rupee),
-            ),
-          ),
-        ],
-      ),
-
-      actions: [
-
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-
-        ElevatedButton(
-          onPressed: () {
-
-            if (nameController.text.isNotEmpty &&
-                priceController.text.isNotEmpty) {
-
-              onAdd(
-                AddOnReq(
-                  name: nameController.text,
-                  price: int.parse(priceController.text),
+                  ],
                 ),
-              );
-
-              Navigator.pop(context);
-            }
-          },
-
-          style: ElevatedButton.styleFrom(
-            backgroundColor: primary,
-            foregroundColor: Colors.white,
-          ),
-
-          child: const Text('Add'),
-        ),
-      ],
-    ),
-  );
-}
-
-  void _showEditServiceDialog(Service service, ServiceCategory category) {
-    _showAddServiceDialog(category, service);
-  }
-
-  void _showDeleteServiceDialog(Service service) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Delete Service'),
-        content: Text('Are you sure you want to delete "${service.name}"?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context);
-              _showSnackBar('Service deleted');
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
+                const SizedBox(height: 6),
+                Text(
+                  service.description ?? 'No description',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: textMid,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Icon(Icons.currency_rupee, size: 14, color: categoryColor),
+                    Text(
+                      '${service.price ?? 0}',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: categoryColor,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    const Icon(Icons.access_time, size: 14, color: textMid),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${service.duration ?? 0} mins',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: textMid,
+                      ),
+                    ),
+                    if (service.addOns != null && service.addOns!.isNotEmpty) ...[
+                      const SizedBox(width: 16),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.orange.shade100,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          '${service.addOns!.length} Add-ons',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.orange.shade800,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
             ),
-            child: const Text('Delete'),
+          ),
+          const SizedBox(width: 8),
+          Column(
+            children: [
+              IconButton(
+                icon: const Icon(Icons.edit_outlined, size: 20),
+                color: categoryColor,
+                onPressed: () {
+                  // Edit service
+                },
+                tooltip: 'Edit',
+              ),
+              IconButton(
+                icon: const Icon(Icons.delete_outline, size: 20),
+                color: Colors.red,
+                onPressed: () {
+                  // Delete service
+                },
+                tooltip: 'Delete',
+              ),
+            ],
           ),
         ],
-      ),
-    );
-  }
-
-  void _showSnackBar(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        margin: const EdgeInsets.all(20),
       ),
     );
   }

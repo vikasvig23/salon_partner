@@ -20,7 +20,7 @@ class ServiceVM extends StateNotifier<UiState> {
 
   /// STORE API DATA HERE
   List<ServiceData> categories = [];
-   List<CategoryData>? category = [];
+   List<CategoryData>? services = [];
 
   Future<void> getCategories({
     required BuildContext context,
@@ -96,8 +96,10 @@ class ServiceVM extends StateNotifier<UiState> {
       required String category,
       required int price,   
       required int duration,
-      providerType = "salon",
+      providerType = "Salon",
        required List<AddOnReq> addOns,    
+        required MultipartFile? image,
+        
     // required OnboardingData data,
     
 
@@ -119,7 +121,8 @@ class ServiceVM extends StateNotifier<UiState> {
       duration,
       providerType,
       category,
-      addOns
+      addOns,
+      image,
     );
 
 
@@ -182,9 +185,9 @@ class ServiceVM extends StateNotifier<UiState> {
         final data = response.data;
 
         /// SAVE LIST
-        category = data.data;
+        services = data.data;
 
-        print("Categories: ${category?.map((e) => e.name).toList()}");
+        print("Services: ${services?.map((e) => e.name).toList()}");
 
         state = state.copyWith(
           isLoading: false,

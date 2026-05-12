@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
 import 'package:nikait_customer/data/model/createService.dart';
 import 'package:nikait_customer/data/model/getCategories.dart';
 import 'package:nikait_customer/data/model/getServiceResp.dart';
@@ -87,21 +90,32 @@ class AuthRepository {
   return api.getCategories();
 }                       
 
-  Future<HttpResponse<CreateServiceResp>> createServiceApi( String name, String Disc, int price, int duration,
- String providerType, String category, List<AddOnReq> addOns) 
-                                 {
-                                    return api.createService(
-                                      createServiceReq(
-                                        name: name,
-                                        description: Disc,
-                                        price: price,
-                                        duration: duration,
-                                        providerType: providerType,
-                                        category: category,
-                                        addOns: addOns,
-                                      ),
-                                    );
-                                 }
+Future<HttpResponse<CreateServiceResp>> createServiceApi(
+  String name,
+  String disc,
+  int price,
+  int duration,
+  String providerType,
+  String category,
+  List<AddOnReq> addOns,
+  MultipartFile? image,
+) {
+
+  return api.createService(
+    name,
+    disc,
+    price,
+    duration,
+    providerType,
+    category,
+
+   jsonEncode(
+      addOns.map((e) => e.toJson()).toList(),
+    ),
+
+    image,
+  );
+}
 
 
   Future<HttpResponse<GetServicesResp>> getServiceApi() {

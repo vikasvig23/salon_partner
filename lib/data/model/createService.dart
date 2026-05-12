@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'createService.g.dart';
@@ -13,6 +14,8 @@ class createServiceReq {
   final String category;
 
   final List<AddOnReq> addOns;
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  final MultipartFile? image;
 
   createServiceReq({
     required this.name,
@@ -22,6 +25,7 @@ class createServiceReq {
     required this.providerType,
     required this.category,
     required this.addOns,
+    this.image,
   });
 
   factory createServiceReq.fromJson(Map<String, dynamic> json) =>
@@ -76,6 +80,9 @@ class ServiceDataResp {
 
   final String description;
 
+  @JsonKey(name: "image_thumbnail")
+  final String imageUrl;
+
   final String category;
 
   final int price;
@@ -105,6 +112,7 @@ class ServiceDataResp {
   ServiceDataResp({
     required this.name,
     required this.description,
+    required this.imageUrl,
     required this.category,
     required this.price,
     required this.duration,
