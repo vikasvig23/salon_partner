@@ -23,194 +23,244 @@ class _ProfilescreenState extends ConsumerState<Profilescreen> {
   final String address = '123 Park Street, Manhattan, NY 10001';
   final String profileImage = 'https://i.pravatar.cc/150?img=25';
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: bg,
-      body: CustomScrollView(
-        slivers: [
-          _buildSliverAppBar(),
-          SliverToBoxAdapter(
+@override
+Widget build(BuildContext context) {
+  return Scaffold(
+    backgroundColor: bg,
+
+    body: SingleChildScrollView(
+      child: Column(
+        children: [
+
+          /// HEADER
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(16, 50, 16, 20),
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Color(0xFFFF5F6D),
+                  Color(0xFFFF9966),
+                ],
+              ),
+              borderRadius: BorderRadius.only(
+                bottomLeft: Radius.circular(30),
+                bottomRight: Radius.circular(30),
+              ),
+            ),
+
             child: Column(
               children: [
-                _buildProfileInfo(),
-                const SizedBox(height: 16),
-                _buildMenuSection(),
-                const SizedBox(height: 80), // Space for bottom padding
+
+                /// PROFILE IMAGE
+                CircleAvatar(
+                  radius: 45,
+                  backgroundColor: Colors.white,
+                  child: CircleAvatar(
+                    radius: 42,
+                    backgroundImage:
+                        AssetImage("assets/salon_banner.jpg"),
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+
+                /// SALON NAME
+                Text(
+                  salonName,
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w900,
+                    color: Colors.white,
+                  ),
+                ),
+
+                const SizedBox(height: 5),
+
+                /// OWNER NAME
+                Text(
+                  'Owner: $ownerName',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: Colors.white70,
+                  ),
+                ),
               ],
             ),
           ),
+
+          const SizedBox(height: 20),
+
+          /// MENU SECTION
+          _buildMenuSection(),
+
+          const SizedBox(height: 80),
         ],
       ),
-    );
-  }
+    ),
+  );
+}
 
   // ─── SLIVER APP BAR ──────────────────────────────────────────────────────
-  Widget _buildSliverAppBar() {
-    return SliverAppBar(
-      expandedHeight: 200,
-      pinned: true,
-      elevation: 0,
-      backgroundColor: primary,
-      flexibleSpace: FlexibleSpaceBar(
-        background: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Color(0xFFCB202D), Color(0xFFFF8C42)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-          child: Stack(
-            children: [
-              // Decorative circles
-              Positioned(
-                right: -30,
-                top: -20,
-                child: Container(
-                  width: 140,
-                  height: 140,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white.withOpacity(0.1),
-                  ),
-                ),
-              ),
-              Positioned(
-                left: -20,
-                bottom: -20,
-                child: Container(
-                  width: 100,
-                  height: 100,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white.withOpacity(0.1),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-      title: const Text(
-        'Profile',
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: 20,
-          fontWeight: FontWeight.w900,
-        ),
-      ),
-      leading: IconButton(
-        icon: const Icon(Icons.arrow_back, color: Colors.white),
-        onPressed: () => Navigator.pop(context),
-      ),
-      actions: [
-        IconButton(
-          icon: const Icon(Icons.edit, color: Colors.white),
-          onPressed: () {
-            // Navigate to edit profile
-          },
-          tooltip: 'Edit Profile',
-        ),
-      ],
-    );
-  }
+  // Widget _buildSliverAppBar() {
+  //   return SliverAppBar(
+  //     expandedHeight: 200,
+  //     pinned: true,
+  //     elevation: 0,
+  //     backgroundColor: Colors.white,
+  //     flexibleSpace: FlexibleSpaceBar(
+  //       background: Container(
+  //          width: double.infinity,
+  //             padding: const EdgeInsets.fromLTRB(16, 50, 16, 20),
+  //             decoration: const BoxDecoration(
+  //               gradient: LinearGradient(
+  //                 colors: [Color(0xFFFF5F6D), Color(0xFFFF9966)],
+  //               ),
+  //               borderRadius: BorderRadius.only(
+  //                 bottomLeft: Radius.circular(30),
+  //                 bottomRight: Radius.circular(30),
+  //               ),
+  //             ),
+
+  //              child: Column(
+  //               children: [
+
+  //                 /// PROFILE IMAGE
+  //                 CircleAvatar(
+  //                   radius: 45,
+  //                   backgroundColor: Colors.white,
+  //                   child: CircleAvatar(
+  //                     radius: 42,
+  //                     backgroundImage:
+  //                         AssetImage("assets/salon_banner.jpg"),
+  //                   ),
+  //                 ),
+
+  //                 const SizedBox(height: 10),
+
+  //                 /// NAME
+  //               Text(
+  //             salonName,
+  //             style: const TextStyle(
+  //               fontSize: 24,
+  //               fontWeight: FontWeight.w900,
+  //               color: Colors.white,
+  //             ),
+  //           ),
+
+  //                 const SizedBox(height: 5),
+
+  //                  Text(
+  //             'Owner: $ownerName',
+  //             style: TextStyle(
+  //               fontSize: 14,
+  //               color: Colors.white,
+  //             ),
+  //           ),
+  //               ],
+  //             ),
+         
+  //       ),
+  //     ),
+      
+  //   );
+  // }
 
   // ─── PROFILE INFO ────────────────────────────────────────────────────────
-  Widget _buildProfileInfo() {
-    return Transform.translate(
-      offset: const Offset(0, -50),
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16),
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.shade300,
-              blurRadius: 20,
-              offset: const Offset(0, 10),
-            ),
-          ],
-        ),
-        child: Column(
-          children: [
-            // Profile Picture
-            Stack(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFCB202D), Color(0xFFFF8C42)],
-                    ),
-                  ),
-                  child: CircleAvatar(
-                    radius: 50,
-                    backgroundColor: Colors.white,
-                    child: CircleAvatar(
-                      radius: 46,
-                      backgroundImage: NetworkImage(profileImage),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  bottom: 0,
-                  right: 0,
-                  child: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFFCB202D), Color(0xFFFF8C42)],
-                      ),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 3),
-                    ),
-                    child: const Icon(
-                      Icons.camera_alt,
-                      color: Colors.white,
-                      size: 16,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
+  // Widget _buildProfileInfo() {
+  //   return Transform.translate(
+  //     offset: const Offset(0, -50),
+  //     child: Container(
+  //       margin: const EdgeInsets.symmetric(horizontal: 16),
+  //       padding: const EdgeInsets.all(20),
+  //       decoration: BoxDecoration(
+  //         color: Colors.white,
+  //         borderRadius: BorderRadius.circular(20),
+  //         boxShadow: [
+  //           BoxShadow(
+  //             color: Colors.grey.shade300,
+  //             blurRadius: 20,
+  //             offset: const Offset(0, 10),
+  //           ),
+  //         ],
+  //       ),
+  //       child: Column(
+  //         children: [
+  //           // Profile Picture
+  //           Stack(
+  //             children: [
+  //               Container(
+  //                 padding: const EdgeInsets.all(4),
+  //                 decoration: BoxDecoration(
+  //                   shape: BoxShape.circle,
+  //                   gradient: const LinearGradient(
+  //                     colors: [Color(0xFFCB202D), Color(0xFFFF8C42)],
+  //                   ),
+  //                 ),
+  //                 child: CircleAvatar(
+  //                   radius: 50,
+  //                   backgroundColor: Colors.white,
+  //                   child: CircleAvatar(
+  //                     radius: 46,
+  //                     backgroundImage: NetworkImage(profileImage),
+  //                   ),
+  //                 ),
+  //               ),
+  //               Positioned(
+  //                 bottom: 0,
+  //                 right: 0,
+  //                 child: Container(
+  //                   padding: const EdgeInsets.all(8),
+  //                   decoration: BoxDecoration(
+  //                     gradient: const LinearGradient(
+  //                       colors: [Color(0xFFCB202D), Color(0xFFFF8C42)],
+  //                     ),
+  //                     shape: BoxShape.circle,
+  //                     border: Border.all(color: Colors.white, width: 3),
+  //                   ),
+  //                   child: const Icon(
+  //                     Icons.camera_alt,
+  //                     color: Colors.white,
+  //                     size: 16,
+  //                   ),
+  //                 ),
+  //               ),
+  //             ],
+  //           ),
+  //           const SizedBox(height: 16),
 
-            // Salon Name
-            Text(
-              salonName,
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w900,
-                color: textDark,
-              ),
-            ),
-            const SizedBox(height: 4),
+  //           // Salon Name
+  //           Text(
+  //             salonName,
+  //             style: const TextStyle(
+  //               fontSize: 24,
+  //               fontWeight: FontWeight.w900,
+  //               color: textDark,
+  //             ),
+  //           ),
+  //           const SizedBox(height: 4),
 
-            // Owner Name
-            Text(
-              'Owner: $ownerName',
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.grey.shade600,
-              ),
-            ),
-            const SizedBox(height: 16),
+  //           // Owner Name
+  //           Text(
+  //             'Owner: $ownerName',
+  //             style: TextStyle(
+  //               fontSize: 14,
+  //               color: Colors.grey.shade600,
+  //             ),
+  //           ),
+  //           const SizedBox(height: 16),
 
-            // Contact Info
-            _buildInfoRow(Icons.email, email),
-            const SizedBox(height: 8),
-            _buildInfoRow(Icons.phone, phone),
-            const SizedBox(height: 8),
-            _buildInfoRow(Icons.location_on, address),
-          ],
-        ),
-      ),
-    );
-  }
+  //           // Contact Info
+  //           _buildInfoRow(Icons.email, email),
+  //           const SizedBox(height: 8),
+  //           _buildInfoRow(Icons.phone, phone),
+  //           const SizedBox(height: 8),
+  //           _buildInfoRow(Icons.location_on, address),
+  //         ],
+  //       ),
+  //     ),
+  //   );
+  // }
 
   Widget _buildInfoRow(IconData icon, String text) {
     return Row(

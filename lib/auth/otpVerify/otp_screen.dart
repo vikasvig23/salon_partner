@@ -33,6 +33,8 @@ class OtpScreen extends ConsumerStatefulWidget {
 }
 
 class _OtpScreenState extends ConsumerState<OtpScreen> {
+
+
   @override
   Widget build(BuildContext context) {
 
@@ -52,7 +54,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     }
   }
 
-  /// ❌ HANDLE ERROR
+  /// HANDLE ERROR
   if (next.error != null && previous?.error != next.error) {
   //  AppUtils.showToast(context, next.error!);
   }

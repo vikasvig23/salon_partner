@@ -133,24 +133,24 @@ class _ServiceScreenState
   @override
   Widget build(BuildContext context) {
 
+//    ref.listen<UiState>(serviceVMProvider, (previous, next) {
 
-          ref.listen<UiState>(serviceVMProvider, (previous, next) {
-
-  ///  ONLY trigger when loading state changes
-  if (previous?.isLoading != next.isLoading) {
+//   ///  ONLY trigger when loading state changes
+//   if (previous?.isLoading != next.isLoading) {
     
-    if (next.isLoading) {
-      AppUtils.showLoader(context);
-    } else {
-      AppUtils.hideLoader(context);
-    }
-  }
+//     if (next.isLoading) {
+//       AppUtils.showLoader(context);
+//     } else {
+//       AppUtils.hideLoader(context);
+//     }
+//   }
 
-  ///  HANDLE ERROR
-  if (next.error != null && previous?.error != next.error) {
-  //  AppUtils.showToast(context, next.error!);
-  }
-});
+//   ///  HANDLE ERROR
+//   if (next.error != null && previous?.error != next.error) {
+//   //  AppUtils.showToast(context, next.error!);
+//   }
+// });
+
     final uiState = ref.watch(serviceVMProvider);
     final vm = ref.read(serviceVMProvider.notifier);
 
@@ -479,6 +479,9 @@ class _ServiceScreenState
   }
 
   Widget _buildCategoryCard(CategoryData category, int index) {
+
+    
+       
     final isExpanded = _expandedCategories.contains(category.id);
     final categoryColor = _getCategoryColor(index);
     final categoryIcon = _getCategoryIcon(index);
@@ -981,43 +984,14 @@ class _ServiceScreenState
                 category: selectedCategory!.id,
                 addOns: addOns,
                 image: multipartImage,
-                onSuccess: () {},
+                onSuccess: () {
+                  _buildLoadingState();
+                },
               );
         
       },
               
-              // {
-              //   if (nameController.text.isEmpty ||
-              //       descriptionController.text.isEmpty ||
-              //       priceController.text.isEmpty) {
-              //     ScaffoldMessenger.of(context).showSnackBar(
-              //       const SnackBar(
-              //         content: Text('Please fill all required fields'),
-              //         backgroundColor: Colors.red,
-              //       ),
-              //     );
-              //     return;
-              //   }
-
-              //   final serviceData = {
-              //     'name': nameController.text,
-              //     'description': descriptionController.text,
-              //     'price': double.parse(priceController.text),
-              //     'duration': selectedDuration,
-              //     'salon_id': '',
-              //     'partner_id': _partnerId,
-              //     'providerType': 'partner',
-              //     'category': selectedCategory!.id,
-              //     'addOns': addOns.map((addon) => addon.toJson()).toList(),
-              //   };
-
-              //   print('Service Data: $serviceData');
-
-              //   Navigator.pop(context);
-              //   _showSnackBar(service == null
-              //       ? 'Service "${nameController.text}" added'
-              //       : 'Service updated');
-              // },
+             
               style: ElevatedButton.styleFrom(
                 backgroundColor: primary,
                 foregroundColor: Colors.white,

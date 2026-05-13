@@ -33,6 +33,8 @@ class Login extends ConsumerStatefulWidget {
 
 class _PhoneloginState extends ConsumerState<Login>{
 
+
+
    final otpController = TextEditingController();
 
 String phoneNumber = '';
@@ -383,19 +385,10 @@ String countryCode = '';
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 12),
-        const Text('Verify OTP 🔐', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 6),
-        Text.rich(
-          TextSpan(
-            text: 'Code sent to ',
-            style: const TextStyle(color: Colors.grey),
-            children: [
-              TextSpan(
-                text: '$countryCode ${phoneController.text}',
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-              ),
-            ],
-          ),
+         Center(
+          child : Text("OTP send to ${vm.countryCode} ${vm.phone}",
+            style: TextStyle(color:Colors.white, fontSize: 22, fontFamily: "MavenPro", fontWeight: FontWeight.w500)),
+
         ),
         const SizedBox(height: 20),
          PinCodeField(

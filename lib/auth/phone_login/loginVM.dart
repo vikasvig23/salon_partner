@@ -53,6 +53,14 @@ class Phoneloginvm extends StateNotifier<UiState> {
 
         this.otp = otp;
 
+          ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text("OTP: $otp"),
+      backgroundColor: Colors.green,
+      duration: const Duration(seconds: 10),
+    ),
+  );
+
         state = state.copyWith(
           isLoading: false,
           isSuccess: true,
