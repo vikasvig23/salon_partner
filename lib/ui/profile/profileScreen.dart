@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nikait_customer/ui/profile/bankDetailScreen.dart';
 
 class Profilescreen extends ConsumerStatefulWidget {
   const Profilescreen({Key? key}) : super(key: key);
@@ -302,7 +303,14 @@ Widget build(BuildContext context) {
               title: 'Bank Details',
               subtitle: 'Manage your bank account',
               color: const Color(0xFF6C63FF),
-              onTap: () => _navigateToBankDetails(),
+              onTap: () =>{
+                Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const Bankdetailscreen(),
+      ),
+    ),
+              },
             ),
             _buildDivider(),
             _buildMenuItem(
@@ -507,15 +515,6 @@ Widget build(BuildContext context) {
     );
   }
 
-  // ─── NAVIGATION METHODS ──────────────────────────────────────────────────
-  void _navigateToBankDetails() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const BankDetailsScreen(),
-      ),
-    );
-  }
 
   void _navigateToWorkingHours() {
     Navigator.push(
@@ -675,22 +674,7 @@ Widget build(BuildContext context) {
 // PLACEHOLDER SCREENS
 // ═══════════════════════════════════════════════════════════════════════════
 
-class BankDetailsScreen extends StatelessWidget {
-  const BankDetailsScreen({Key? key}) : super(key: key);
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Bank Details'),
-        backgroundColor: const Color(0xFFCB202D),
-      ),
-      body: const Center(
-        child: Text('Bank Details Screen'),
-      ),
-    );
-  }
-}
 
 class WorkingHoursScreen extends StatelessWidget {
   const WorkingHoursScreen({Key? key}) : super(key: key);
